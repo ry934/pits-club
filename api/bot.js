@@ -31,8 +31,9 @@ function cleanRaces(raw) {
   const replaced = [];
   for (const r of sorted) {
     const prev = kept.at(-1);
-    const overlap = prev && prev.p.some((n) => r.p.includes(n));
-    if (prev && overlap && (parseLocal(r.ts).getTime() - parseLocal(prev.ts).getTime()) / 1e3 < SETTINGS.dedupeSeconds) {
+    const shared = prev ? prev.p.filter((n) => r.p.includes(n)).length : 0;
+    const correction = prev && (shared >= 3 || new Set(prev.p).size < 4);
+    if (prev && correction && (parseLocal(r.ts).getTime() - parseLocal(prev.ts).getTime()) / 1e3 < SETTINGS.dedupeSeconds) {
       replaced.push({ replaced: prev, by: r });
       kept[kept.length - 1] = r;
     } else kept.push(r);

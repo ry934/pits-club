@@ -10,9 +10,9 @@ export function parseLocal(iso: string): Date {
 }
 
 /**
- * Doublons : deux saisies à moins de 60 s qui partagent au moins un pilote = une correction, la plus récente
- * remplace l'autre. Deux saisies rapprochées sans aucun pilote commun sont deux vraies courses (deux groupes
- * qui saisissent presque en même temps) : on garde les deux. Nom en double dans une course : course écartée.
+ * Doublons : deux saisies à moins de 60 s avec au moins 3 pilotes en commun = une correction, la plus récente
+ * remplace l'autre. Avec moins de pilotes en commun, ce sont deux vraies courses saisies coup sur coup
+ * (formulaire envoyé en retard) : on garde les deux. Nom en double dans une course : course écartée.
  */
 export function cleanRaces(raw: RawRace[]): { races: Race[]; flagged: FlaggedRace[]; replaced: ReplacedRace[] } {
   const sorted = [...raw]
@@ -22,10 +22,11 @@ export function cleanRaces(raw: RawRace[]): { races: Race[]; flagged: FlaggedRac
   const replaced: ReplacedRace[] = [];
   for (const r of sorted) {
     const prev = kept.at(-1);
-    // Un pilote ne peut pas courir deux fois en moins d'une minute : si les deux saisies partagent un pilote,
-    // c'est une correction. Sinon (aucun pilote en commun), ce sont deux courses jouées en parallèle.
-    const overlap = prev && prev.p.some((n) => r.p.includes(n));
-    if (prev && overlap && (parseLocal(r.ts).getTime() - parseLocal(prev.ts).getTime()) / 1000 < SETTINGS.dedupeSeconds) {
+    // Correction = au moins 3 pilotes en commun (ordre rectifié ou un nom corrigé), ou saisie précédente invalide.
+    // Sinon, ce sont deux vraies courses saisies coup sur coup (formulaire envoyé en retard).
+    const shared = prev ? prev.p.filter((n) => r.p.includes(n)).length : 0;
+    const correction = prev && (shared >= 3 || new Set(prev.p).size < 4);
+    if (prev && correction && (parseLocal(r.ts).getTime() - parseLocal(prev.ts).getTime()) / 1000 < SETTINGS.dedupeSeconds) {
       replaced.push({ replaced: prev, by: r });
       kept[kept.length - 1] = r;
     } else kept.push(r);
