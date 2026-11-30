@@ -44,6 +44,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'king-of-the-hill', name: 'King of the Hill', family: 'sessions', rarity: 'epic', kind: 'Cumulable', target: 5, desc: 'Cinq sessions de suite en haut de l\'affiche.', condition: 'Terminer n°1 du classement général à la fin de 5 sessions consécutives.' },
   { id: 'comeback-king', name: 'Comeback King', family: 'sessions', rarity: 'epic', kind: 'Cumulable', desc: 'Lanterne rouge à la mi-temps, premier à l\'arrivée.', condition: 'Être dernier au classement provisoire puis premier au classement final.' },
   { id: 'dark-horse', name: 'Dark Horse', family: 'sessions', rarity: 'common', kind: 'Cumulable', desc: 'Personne ne t\'attendait si haut.', condition: 'Réaliser la plus grosse surperformance de la session par rapport à son classement attendu.' },
+  { id: 'ratio-pi', name: 'Ratio Pi', family: 'sessions', rarity: 'epic', kind: 'Cumulable', desc: '3,14 de moyenne. Irrationnel, mais exact.', condition: 'Terminer une session d\'au moins 5 courses avec un ratio de 3,14 pile (arrondi à deux décimales).' },
   { id: 'marathon-runner', name: 'Marathon Runner', family: 'sessions', rarity: 'uncommon', kind: 'Cumulable', desc: 'La pause déjeuner a débordé.', condition: 'Participer à une session d\'au moins 20 courses.' },
   { id: 'plot-twist', name: 'Plot Twist', family: 'sessions', rarity: 'epic', kind: 'Cumulable', desc: 'Moins d\'une chance sur dix, et pourtant.', condition: 'Gagner une session avec moins de 10 % de chances de victoire estimées avant celle-ci.' },
   // ---- rivalités
@@ -223,6 +224,7 @@ export function computeBadges(races: Race[], elo: EloResult): BadgeBook {
     if (rs.length >= 10 && table[0]) emit('perfect-session', table[0].name, day, `${table[0].races} courses`);
     if (rs.length >= 5 && lastRank && table.length >= 4) emit('wooden-spoon', lastRank.name, day);
     if (rs.length >= 20) for (const n of names) emit('marathon-runner', n, day, `${rs.length} courses`);
+    for (const t of table) if (t.races >= 5 && Math.round(t.avg * 100) === 314) emit('ratio-pi', t.name, day, `${t.sum} places en ${t.races} courses`);
     for (const t of table) if (t.races >= 10 && t.places[3] / t.races >= 0.5) emit('cursed', t.name, day, `${t.places[3]} fois 4e sur ${t.races}`);
     // mi-temps
     if (rs.length >= 6) {

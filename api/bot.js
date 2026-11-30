@@ -659,6 +659,9 @@ var TAKE_EXAMPLES = [
   // Moyenne (« ratio ») : un nombre décimal. PIÈGE : plus le chiffre est grand, moins c'est bon.
   ["Camille", "Bap c\u2019est ratio sup\xE9rieur \xE0 2,50 ce midi", '{"kind":"avg-worse","p":"Bap2","x":2.5}'],
   ["Romaing", "Charlie redescend de son pi\xE9destal, il \xE9choue >2,3", '{"kind":"avg-worse","p":"Charlie","x":2.3}'],
+  ["Romaing", "Bap' termine \xE0 un ratio >2,4", '{"kind":"avg-worse","p":"Bap2","x":2.4}'],
+  ["Roro", "Cam ratio < 2,2 ce midi", '{"kind":"avg-better","p":"Camille","x":2.2}'],
+  ["Ayann", "Rom >= 2.5", '{"kind":"avg-worse","p":"Romaing","x":2.5}'],
   ["Ayann", "Camtar s'\xE9croule : position finale au dela de 2,50", '{"kind":"avg-worse","p":"Camille","x":2.5}'],
   ["Charlie", "Je joue la grosse cote : Bapilote va faire en dessous de 2,25 de ratio", '{"kind":"avg-better","p":"Bap2","x":2.25}'],
   ["Romaing", "J'ai besoin de me reconstruire. Je fais sub 2,20 aujourdh'ui", '{"kind":"avg-better","p":"Romaing","x":2.2}'],
@@ -697,8 +700,9 @@ function takePrompt(text, author, players, hints = {}) {
     "R\xE9ponds uniquement avec un objet JSON, sans texte autour.",
     'R\xE8gles possibles (champ "kind") :',
     '- {"kind":"duel","a":X,"b":Y} : X termine la session avec une meilleure moyenne que Y. Ajoute "m":nombre si un \xE9cart minimum de moyenne est annonc\xE9.',
-    '- {"kind":"avg-better","p":X,"x":nombre} : moyenne de X strictement meilleure (plus PETITE) que x. \xAB sub x \xBB, \xAB en dessous de x \xBB, \xAB moins de x \xBB, \xAB mieux que x \xBB.',
-    '- {"kind":"avg-worse","p":X,"x":nombre} : moyenne de X strictement moins bonne (plus GRANDE) que x. \xAB au-dessus de x \xBB, \xAB plus de x \xBB, \xAB sup\xE9rieur \xE0 x \xBB, \xAB > x \xBB, \xAB pas en dessous de x \xBB.',
+    '- {"kind":"avg-better","p":X,"x":nombre} : moyenne de X strictement meilleure (plus PETITE) que x. \xAB sub x \xBB, \xAB en dessous de x \xBB, \xAB moins de x \xBB, \xAB mieux que x \xBB, \xAB < x \xBB, \xAB <x \xBB, \xAB \u2264 x \xBB, \xAB -de x \xBB.',
+    '- {"kind":"avg-worse","p":X,"x":nombre} : moyenne de X strictement moins bonne (plus GRANDE) que x. \xAB au-dessus de x \xBB, \xAB plus de x \xBB, \xAB sup\xE9rieur \xE0 x \xBB, \xAB > x \xBB, \xAB >x \xBB, \xAB \u2265 x \xBB, \xAB +de x \xBB, \xAB pas en dessous de x \xBB.',
+    "Symboles : \xAB > \xBB = SUP\xC9RIEUR (moyenne plus grande = moins bien, avg-worse) ; \xAB < \xBB = INF\xC9RIEUR (moyenne plus petite = mieux, avg-better). Lis le symbole tel quel, m\xEAme coll\xE9 au chiffre ou apr\xE8s \xAB ratio \xBB.",
     '- {"kind":"avg-range","p":X,"min":nombre,"max":nombre} : moyenne entre min et max. Une valeur pr\xE9cise annonc\xE9e (\xAB 3,14 pour X \xBB) \u2192 fourchette de \xB10,05.',
     '- {"kind":"rank","p":X,"from":"top"|"bottom","min":entier,"max":entier} : place de X au classement g\xE9n\xE9ral de la session, compt\xE9e depuis le haut (top) ou depuis le bas (bottom ; 1 = dernier, 2 = avant-dernier). max=99 pour \xAB au-del\xE0 de\u2026 \xBB. Ex. \xAB N\xE8me du classement / de la session / au g\xE9n\xE9ral \xBB \u2192 top N..N ; \xAB top 3 du classement \xBB \u2192 top 1..3 ; \xAB pas premier \xBB \u2192 top 2..99.',
     `- {"kind":"wins-min","p":X,"n":entier} : X gagne au moins n courses (\xAB top 1 \xBB, \xAB victoire \xBB, \xAB premi\xE8re place \xBB d'une course).`,
@@ -802,6 +806,24 @@ function validateRule(raw, names, aliases = {}, unknown = []) {
     }
   }
   return null;
+}
+function fixRatioDirection(text, rule) {
+  const t = text.replace(/[≥]/g, ">").replace(/[≤]/g, "<").replace(/>=/g, ">").replace(/<=/g, "<");
+  const found = [];
+  const re = /(>|<|sup[ée]rieure?s?\s+[àa]|inf[ée]rieure?s?\s+[àa]|au[- ]dessus\s+de|en[- ]dessous\s+de)\s*(\d)[.,](\d{1,2})/giu;
+  for (const m of t.matchAll(re)) {
+    const op = m[1].toLowerCase();
+    const x = Number(`${m[2]}.${m[3]}`);
+    const worse = op === ">" || op.startsWith("sup") || op.startsWith("au");
+    found.push({ dir: worse ? "avg-worse" : "avg-better", x });
+  }
+  if (!found.length) return rule;
+  const fix = (r) => {
+    if (r.kind !== "avg-better" && r.kind !== "avg-worse") return r;
+    const f = found.find((x) => Math.abs(x.x - r.x) < 5e-3);
+    return f && f.dir !== r.kind ? { kind: f.dir, p: r.p, x: r.x } : r;
+  };
+  return rule.kind === "all" ? { kind: "all", rules: rule.rules.map(fix) } : fix(rule);
 }
 function firstJson(s) {
   const i = s.indexOf("{"), j = s.lastIndexOf("}");
@@ -1143,7 +1165,8 @@ async function POST(req) {
         return json({ ok: false, reason: out?.reason ?? "Take impossible \xE0 v\xE9rifier automatiquement. Essaie une formulation plus pr\xE9cise." });
       }
       const unknown = [];
-      const rule = validateRule(out.rule, names, aliasMap, unknown);
+      const parsed = validateRule(out.rule, names, aliasMap, unknown);
+      const rule = parsed && fixRatioDirection(text, parsed);
       if (!rule && unknown.length) return json({ ok: false, unknown, players: pickable, reason: `Je ne reconnais pas ${unknown.map((x) => `\xAB ${x} \xBB`).join(", ")} : dis-moi de quel pilote il s'agit.` });
       if (!rule) return json({ ok: false, reason: "Take impossible \xE0 v\xE9rifier automatiquement. Essaie une formulation plus pr\xE9cise." });
       const show = (n) => list.find((p) => p.name === n)?.display ?? n;

@@ -124,6 +124,9 @@ export const TAKE_EXAMPLES: [author: string, text: string, answer: string][] = [
   // Moyenne (« ratio ») : un nombre décimal. PIÈGE : plus le chiffre est grand, moins c'est bon.
   ['Camille', 'Bap c’est ratio supérieur à 2,50 ce midi', '{"kind":"avg-worse","p":"Bap2","x":2.5}'],
   ['Romaing', 'Charlie redescend de son piédestal, il échoue >2,3', '{"kind":"avg-worse","p":"Charlie","x":2.3}'],
+  ['Romaing', "Bap' termine à un ratio >2,4", '{"kind":"avg-worse","p":"Bap2","x":2.4}'],
+  ['Roro', 'Cam ratio < 2,2 ce midi', '{"kind":"avg-better","p":"Camille","x":2.2}'],
+  ['Ayann', 'Rom >= 2.5', '{"kind":"avg-worse","p":"Romaing","x":2.5}'],
   ['Ayann', "Camtar s'écroule : position finale au dela de 2,50", '{"kind":"avg-worse","p":"Camille","x":2.5}'],
   ['Charlie', 'Je joue la grosse cote : Bapilote va faire en dessous de 2,25 de ratio', '{"kind":"avg-better","p":"Bap2","x":2.25}'],
   ['Romaing', "J'ai besoin de me reconstruire. Je fais sub 2,20 aujourdh'ui", '{"kind":"avg-better","p":"Romaing","x":2.2}'],
@@ -163,8 +166,9 @@ export function takePrompt(text: string, author: string, players: TakePlayer[], 
     'Réponds uniquement avec un objet JSON, sans texte autour.',
     'Règles possibles (champ "kind") :',
     '- {"kind":"duel","a":X,"b":Y} : X termine la session avec une meilleure moyenne que Y. Ajoute "m":nombre si un écart minimum de moyenne est annoncé.',
-    '- {"kind":"avg-better","p":X,"x":nombre} : moyenne de X strictement meilleure (plus PETITE) que x. « sub x », « en dessous de x », « moins de x », « mieux que x ».',
-    '- {"kind":"avg-worse","p":X,"x":nombre} : moyenne de X strictement moins bonne (plus GRANDE) que x. « au-dessus de x », « plus de x », « supérieur à x », « > x », « pas en dessous de x ».',
+    '- {"kind":"avg-better","p":X,"x":nombre} : moyenne de X strictement meilleure (plus PETITE) que x. « sub x », « en dessous de x », « moins de x », « mieux que x », « < x », « <x », « ≤ x », « -de x ».',
+    '- {"kind":"avg-worse","p":X,"x":nombre} : moyenne de X strictement moins bonne (plus GRANDE) que x. « au-dessus de x », « plus de x », « supérieur à x », « > x », « >x », « ≥ x », « +de x », « pas en dessous de x ».',
+    'Symboles : « > » = SUPÉRIEUR (moyenne plus grande = moins bien, avg-worse) ; « < » = INFÉRIEUR (moyenne plus petite = mieux, avg-better). Lis le symbole tel quel, même collé au chiffre ou après « ratio ».',
     '- {"kind":"avg-range","p":X,"min":nombre,"max":nombre} : moyenne entre min et max. Une valeur précise annoncée (« 3,14 pour X ») → fourchette de ±0,05.',
     '- {"kind":"rank","p":X,"from":"top"|"bottom","min":entier,"max":entier} : place de X au classement général de la session, comptée depuis le haut (top) ou depuis le bas (bottom ; 1 = dernier, 2 = avant-dernier). max=99 pour « au-delà de… ». Ex. « Nème du classement / de la session / au général » → top N..N ; « top 3 du classement » → top 1..3 ; « pas premier » → top 2..99.',
     '- {"kind":"wins-min","p":X,"n":entier} : X gagne au moins n courses (« top 1 », « victoire », « première place » d\'une course).',
@@ -256,6 +260,29 @@ export function validateRule(raw: unknown, names: string[], aliases: Record<stri
     case 'h2h': { const a = nm(r.a), b = nm(r.b), n = int(r.n, 1, 40); return a && b && a !== b && n ? { kind: 'h2h', a, b, n } : null; }
   }
   return null;
+}
+
+/**
+ * Filet de sécurité : si le Take écrit explicitement « > 2,4 » ou « < 2,4 » (ou « supérieur / inférieur à »),
+ * le sens de la règle de moyenne correspondante est imposé, quoi qu'ait compris l'IA.
+ */
+export function fixRatioDirection(text: string, rule: TakeRule): TakeRule {
+  const t = text.replace(/[≥]/g, '>').replace(/[≤]/g, '<').replace(/>=/g, '>').replace(/<=/g, '<');
+  const found: { dir: 'avg-worse' | 'avg-better'; x: number }[] = [];
+  const re = /(>|<|sup[ée]rieure?s?\s+[àa]|inf[ée]rieure?s?\s+[àa]|au[- ]dessus\s+de|en[- ]dessous\s+de)\s*(\d)[.,](\d{1,2})/giu;
+  for (const m of t.matchAll(re)) {
+    const op = m[1].toLowerCase();
+    const x = Number(`${m[2]}.${m[3]}`);
+    const worse = op === '>' || op.startsWith('sup') || op.startsWith('au');
+    found.push({ dir: worse ? 'avg-worse' : 'avg-better', x });
+  }
+  if (!found.length) return rule;
+  const fix = (r: SimpleRule): SimpleRule => {
+    if (r.kind !== 'avg-better' && r.kind !== 'avg-worse') return r;
+    const f = found.find((x) => Math.abs(x.x - r.x) < 0.005);
+    return f && f.dir !== r.kind ? { kind: f.dir, p: r.p, x: r.x } : r;
+  };
+  return rule.kind === 'all' ? { kind: 'all', rules: rule.rules.map(fix) } : fix(rule);
 }
 
 /** Extrait le premier objet JSON d'une réponse texte. */

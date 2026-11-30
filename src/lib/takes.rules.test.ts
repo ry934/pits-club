@@ -62,3 +62,23 @@ describe('lecture des Takes', () => {
     expect(cleanStory('Grominou a transformé le circuit en propriété privée, et personne ne l’a vu venir.')).not.toBeNull();
   });
 });
+
+import { fixRatioDirection } from './bot/server';
+import { computeBadges } from './badges';
+import { computeElo } from './stats';
+describe('symboles et Ratio Pi', () => {
+  it('« > » et « < » imposent le sens de la moyenne', () => {
+    expect(fixRatioDirection("Bap' termine à un ratio >2,4", { kind: 'avg-better', p: 'Bap2', x: 2.4 })).toEqual({ kind: 'avg-worse', p: 'Bap2', x: 2.4 });
+    expect(fixRatioDirection('Cam ratio < 2.20', { kind: 'avg-worse', p: 'Camille', x: 2.2 })).toEqual({ kind: 'avg-better', p: 'Camille', x: 2.2 });
+    expect(fixRatioDirection('Bap c’est ratio supérieur à 2,50 ce midi', { kind: 'avg-better', p: 'Bap2', x: 2.5 }).kind).toBe('avg-worse');
+    expect(fixRatioDirection('Rom ≥ 2,5', { kind: 'avg-better', p: 'Romaing', x: 2.5 }).kind).toBe('avg-worse');
+    expect(fixRatioDirection('Je fais sub 2,20', { kind: 'avg-better', p: 'Romaing', x: 2.2 }).kind).toBe('avg-better');
+  });
+  it('Ratio Pi : 22 places en 7 courses = 3,14', () => {
+    // P : 4+4+4+4+3+2+1 = 22 places en 7 courses → 3,142…
+    const rows = [['A', 'B', 'C', 'P'], ['A', 'B', 'C', 'P'], ['A', 'B', 'C', 'P'], ['A', 'B', 'C', 'P'], ['A', 'B', 'P', 'C'], ['A', 'P', 'B', 'C'], ['P', 'A', 'B', 'C']];
+    const rs: Race[] = rows.map((p, id) => ({ id, ts: new Date(2026, 10, 27, 13, id), iso: `2026-11-27T13:0${id}:00`, day: '2026-11-27', p: p as Race['p'], src: 'app' }));
+    const book = computeBadges(rs, computeElo(rs));
+    expect(book.events.some((e) => e.badge === 'ratio-pi' && e.player === 'P')).toBe(true);
+  });
+});

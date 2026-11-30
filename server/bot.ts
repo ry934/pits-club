@@ -15,7 +15,7 @@
  *   GEMINI_MODEL_PEN, GEMINI_MODEL_PARSE  (facultatif) pour changer de modèle sans toucher au code
  */
 import {
-  aiStoryPrompt, cleanStory, composeMessage, factsFrom, firstJson, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
+  aiStoryPrompt, cleanStory, composeMessage, factsFrom, firstJson, fixRatioDirection, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
   parseNews, Payload, takePrompt, validateRule,
 } from '../src/lib/bot/server';
 import { horoscopeFacts } from '../src/lib/daily';
@@ -297,7 +297,8 @@ export async function POST(req: Request): Promise<Response> {
         return json({ ok: false, reason: out?.reason ?? 'Take impossible à vérifier automatiquement. Essaie une formulation plus précise.' });
       }
       const unknown: string[] = [];
-      const rule = validateRule(out.rule, names, aliasMap, unknown);
+      const parsed = validateRule(out.rule, names, aliasMap, unknown);
+      const rule = parsed && fixRatioDirection(text, parsed);
       if (!rule && unknown.length) return json({ ok: false, unknown, players: pickable, reason: `Je ne reconnais pas ${unknown.map((x) => `« ${x} »`).join(', ')} : dis-moi de quel pilote il s'agit.` });
       if (!rule) return json({ ok: false, reason: 'Take impossible à vérifier automatiquement. Essaie une formulation plus précise.' });
       const show = (n: string) => list.find((p) => p.name === n)?.display ?? n;

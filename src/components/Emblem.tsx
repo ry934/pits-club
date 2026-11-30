@@ -29,6 +29,7 @@ function frame(rarity: string): string {
 }
 
 const GLYPHS: Record<string, JSX.Element> = {
+  'ratio-pi': <text x="12" y="17" textAnchor="middle" fontSize="15" fontWeight="800" fill="currentColor" stroke="none" fontFamily="Georgia, serif">π</text>,
   centurion: <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" stroke="none" fontFamily="Oxanium, sans-serif">100</text>,
   '500-club': <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" stroke="none" fontFamily="Oxanium, sans-serif">500</text>,
   'millennium-racer': <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="800" fill="currentColor" stroke="none" fontFamily="Oxanium, sans-serif">1K</text>,
