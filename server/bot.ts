@@ -15,7 +15,7 @@
  *   GEMINI_MODEL_PEN, GEMINI_MODEL_PARSE  (facultatif) pour changer de modèle sans toucher au code
  */
 import {
-  aiStoryPrompt, cleanStory, composeMessage, factsFrom, firstJson, fixRatioDirection, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
+  aiStoryPrompt, cleanStory, storyAngle, composeMessage, factsFrom, firstJson, fixRatioDirection, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
   parseNews, Payload, takePrompt, validateRule,
 } from '../src/lib/bot/server';
 import { horoscopeFacts } from '../src/lib/daily';
@@ -142,7 +142,7 @@ async function aiStory(p: Payload, kind: string, salt?: string): Promise<{ story
   const f = factsFrom(p);
   if (!f) return { aiError: 'pas de données de session' };
   try {
-    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt));
+    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt), p.recent_stories ?? [], storyAngle(f.day, salt));
     // 20 s maximum pour la plume : au-delà, la bibliothèque prend le relais et le débrief part quand même.
     const raw = await ai(PEN_CHAIN, system, user, 400, false, false, 20000, (t) => cleanStory(t) !== null);
     const story = cleanStory(raw);
@@ -234,7 +234,7 @@ async function generateHoroscopes(day: string) {
 
   // 2) Les horoscopes, tous pilotes en une fois (actus réparties, pas de doublon).
   const facts = active.map((x) => horoscopeFacts(x.name, races, day));
-  const hp = horoscopePrompt(day, facts, news, o);
+  const hp = horoscopePrompt(day, facts, news, o, p.recent_horoscopes ?? []);
   const out = parseHoroscopes(await ai(PEN_CHAIN, hp.system, hp.user, 350 * active.length, true, false, 60000),
     active.map((x) => ({ name: x.name, display: o.label(x.name) })));
   const names = Object.keys(out);

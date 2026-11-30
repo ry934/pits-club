@@ -349,30 +349,67 @@ var OPEN = {
     { id: "o-dom-3", t: (c) => `Communiqu\xE9 officiel : ${c.L(c.mvp.name)} a confisqu\xE9 la session. Les autres pilotes sont pri\xE9s de r\xE9cup\xE9rer leur dignit\xE9 \xE0 l'accueil.` },
     { id: "o-dom-4", t: (c) => `On avait pr\xE9vu un Grand Prix, on a eu un r\xE9cital. Soliste : ${c.L(c.mvp.name)}. Figurants : tous les autres.` },
     { id: "o-dom-5", t: () => `Ce midi, la course \xE9tait passionnante. Pour la deuxi\xE8me place.` },
-    { id: "o-dom-6", t: (c) => `${c.L(c.mvp.name)} a gagn\xE9 ${c.mvp.wins} courses sur ${c.mvp.races}. \xC0 ce niveau, ce n'est plus du kart, c'est une d\xE9monstration commerciale.` }
+    { id: "o-dom-6", t: (c) => `${c.L(c.mvp.name)} a gagn\xE9 ${c.mvp.wins} courses sur ${c.mvp.races}. \xC0 ce niveau, ce n'est plus du kart, c'est une d\xE9monstration commerciale.` },
+    { id: "o-dom-7", t: (c) => `Bulletin d'information : ${c.L(c.mvp.name)} a gagn\xE9. Encore. Les autres pilotes ont \xE9t\xE9 aper\xE7us en train de n\xE9gocier une garde altern\xE9e avec la deuxi\xE8me place.` },
+    { id: "o-dom-8", t: (c) => `${c.L(c.mvp.name)} n'a pas jou\xE9 au kart ce midi, ${c.L(c.mvp.name)} a fait un stage de management : montrer la voie, puis regarder les autres se perdre.` },
+    { id: "o-dom-9", tones: TAQ, t: (c) => `Il para\xEEt que la concurrence stimule l'excellence. Ce midi, la concurrence a surtout stimul\xE9 l'ego de ${c.L(c.mvp.name)}.` },
+    { id: "o-dom-10", tones: TAQ, t: (c) => `On a cherch\xE9 un suspense dans cette session. On a retourn\xE9 la salle. Rien. ${c.L(c.mvp.name)} l'avait mis dans sa poche avec le reste.` },
+    { id: "o-dom-11", t: (c) => `${c.mvp.wins} victoires pour ${c.L(c.mvp.name)}. Les autres se sont partag\xE9 les miettes, et m\xEAme les miettes avaient l'air g\xEAn\xE9es.` },
+    { id: "o-dom-12", tones: TAQ, t: (c) => `Si la session \xE9tait un film, ${c.L(c.mvp.name)} aurait le r\xF4le principal, la r\xE9alisation et la musique. Les autres sont cr\xE9dit\xE9s en \xAB passants \xBB.` },
+    { id: "o-dom-13", tones: ["piquant"], t: (c) => `${c.L(c.mvp.name)} a \xE9cras\xE9 la session avec la d\xE9licatesse d'un rouleau compresseur qui aurait pris des cours de m\xE9pris.` },
+    { id: "o-dom-14", t: (c) => `Ce midi, il y avait une course pour la victoire, r\xE9gl\xE9e en trente secondes par ${c.L(c.mvp.name)}, et une autre pour l'honneur, toujours en cours.` },
+    { id: "o-dom-15", tones: ["piquant"], t: (c) => `${c.L(c.mvp.name)} a gagn\xE9 tellement souvent que la Wii U a demand\xE9 si c'\xE9tait un bug ou une provocation.` },
+    { id: "o-dom-16", tones: TAQ, t: (c) => `D\xE9monstration de force de ${c.L(c.mvp.name)}. Les adversaires ont \xE9t\xE9 trait\xE9s avec le respect qu'on doit aux c\xF4nes de chantier.` },
+    { id: "o-dom-17", t: (c) => `Le paddock tient \xE0 rappeler que gagner ${c.mvp.wins} courses sur ${c.mvp.races} n'est pas ill\xE9gal. Juste profond\xE9ment aga\xE7ant.` },
+    { id: "o-dom-18", tones: ["piquant"], t: (c) => `${c.L(c.mvp.name)} a pass\xE9 la session \xE0 doubler des gens. Certains plusieurs fois par course, par pur plaisir.` }
   ],
   serre: [
     { id: "o-ser-1", t: (c) => `Session serr\xE9e comme un cr\xE9neau de parking un lundi matin : ${fmtAvg(c.gapTop2)} d'\xE9cart entre ${c.L(c.mvp.name)} et ${c.L(c.table[1].name)} au sommet.` },
     { id: "o-ser-2", t: (c) => `Photo-finish au paddock. ${c.L(c.mvp.name)} s'impose d'un rien sur ${c.L(c.table[1].name)}, et ce rien mesure ${fmtAvg(c.gapTop2)} de moyenne.` },
     { id: "o-ser-3", t: (c) => `Personne n'a vraiment domin\xE9, tout le monde a vraiment souffert. Au bout du compte, ${c.L(c.mvp.name)} passe devant ${c.L(c.table[1].name)} pour ${fmtAvg(c.gapTop2)}.` },
     { id: "o-ser-4", t: (c) => `Si vous aimez le suspense, vous avez \xE9t\xE9 servis : ${c.L(c.mvp.name)} et ${c.L(c.table[1].name)} s\xE9par\xE9s par ${fmtAvg(c.gapTop2)}. Les autres \xE9taient s\xE9par\xE9s de la victoire par un oc\xE9an.` },
-    { id: "o-ser-5", t: (c) => `Un peloton compact, des nerfs \xE0 vif, et ${c.L(c.mvp.name)} qui gratte la premi\xE8re place d'un cheveu devant ${c.L(c.table[1].name)}.` }
+    { id: "o-ser-5", t: (c) => `Un peloton compact, des nerfs \xE0 vif, et ${c.L(c.mvp.name)} qui gratte la premi\xE8re place d'un cheveu devant ${c.L(c.table[1].name)}.` },
+    { id: "o-ser-6", t: (c) => `${fmtAvg(c.gapTop2)} d'\xE9cart entre ${c.L(c.mvp.name)} et ${c.L(c.table[1].name)}. M\xEAme un huissier aurait demand\xE9 la vid\xE9o.` },
+    { id: "o-ser-7", tones: TAQ, t: (c) => `Session tendue comme un entretien annuel : ${c.L(c.mvp.name)} passe devant ${c.L(c.table[1].name)} au bout du suspense, et personne n'est vraiment d\xE9tendu.` },
+    { id: "o-ser-8", t: (c) => `On a fr\xF4l\xE9 l'\xE9galit\xE9 au sommet. ${c.L(c.mvp.name)} l'emporte d'un souffle, ${c.L(c.table[1].name)} va ruminer ces ${fmtAvg(c.gapTop2)} jusqu'\xE0 vendredi.` },
+    { id: "o-ser-9", tones: ["piquant"], t: (c) => `${c.L(c.table[1].name)} a perdu la session pour ${fmtAvg(c.gapTop2)}. Une banane mieux plac\xE9e et c'\xE9tait un autre d\xE9brief. Mais non.` },
+    { id: "o-ser-10", t: (c) => `Le sommet du classement s'est jou\xE9 au millim\xE8tre. ${c.L(c.mvp.name)} a le millim\xE8tre, ${c.L(c.table[1].name)} a les regrets.` },
+    { id: "o-ser-11", tones: TAQ, t: (c) => `Bataille de tranch\xE9es entre ${c.L(c.mvp.name)} et ${c.L(c.table[1].name)}. Verdict : ${fmtAvg(c.gapTop2)} d'\xE9cart et une amiti\xE9 l\xE9g\xE8rement fissur\xE9e.` },
+    { id: "o-ser-12", tones: ["piquant"], t: (c) => `${c.L(c.mvp.name)} gagne la session de si peu que la victoire ressemble \xE0 une erreur d'arrondi. On l'enregistre quand m\xEAme, \xE0 contrec\u0153ur.` },
+    { id: "o-ser-13", t: () => `Session ind\xE9cise jusqu'au bout. Le genre de midi o\xF9 chaque carapace bleue a chang\xE9 le cours de l'histoire, et des amiti\xE9s.` }
   ],
   spirale: [
     { id: "o-spi-1", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `Grande nouvelle : ${c.L(c.lossStreak.name)} a domin\xE9 la session. Non, je plaisante. Mais c'\xE9tait beau d'y croire une demi-seconde.` : null },
     { id: "o-spi-2", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `Spoiler : ce d\xE9brief contient une s\xE9rie de ${c.lossStreak.n} derni\xE8res places. Les \xE2mes sensibles peuvent passer directement au classement.` : null },
     { id: "o-spi-3", tones: TAQ, t: () => `Ce midi, la session a connu un h\xE9ros et une trag\xE9die. Commen\xE7ons par le h\xE9ros, la trag\xE9die m\xE9rite qu'on prenne notre temps.` },
-    { id: "o-spi-4", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `Il y a eu des courses, des d\xE9passements, des bananes. Et il y a eu ${c.L(c.lossStreak.name)}, avec ${c.lossStreak.n} quatri\xE8mes places d'affil\xE9e et un sourire de fa\xE7ade.` : null }
+    { id: "o-spi-4", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `Il y a eu des courses, des d\xE9passements, des bananes. Et il y a eu ${c.L(c.lossStreak.name)}, avec ${c.lossStreak.n} quatri\xE8mes places d'affil\xE9e et un sourire de fa\xE7ade.` : null },
+    { id: "o-spi-5", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `${c.lossStreak.n} quatri\xE8mes places de suite pour ${c.L(c.lossStreak.name)}. On ne parle plus de s\xE9rie, on parle de r\xE9sidence principale.` : null },
+    { id: "o-spi-6", tones: ["piquant"], t: (c) => c.roastable(c.lossStreak.name) ? `${c.L(c.lossStreak.name)} a tent\xE9 une strat\xE9gie audacieuse : laisser gagner tout le monde, ${c.lossStreak.n} fois d'affil\xE9e. Strat\xE9gie valid\xE9e, malheureusement.` : null },
+    { id: "o-spi-7", tones: TAQ, t: (c) => c.roastable(c.lossStreak.name) ? `Minute de silence pour ${c.L(c.lossStreak.name)} et ses ${c.lossStreak.n} derni\xE8res places cons\xE9cutives. Voil\xE0. C'est assez, on a un d\xE9brief \xE0 finir.` : null },
+    { id: "o-spi-8", tones: ["piquant"], t: (c) => c.roastable(c.lossStreak.name) ? `Si la quatri\xE8me place \xE9tait un sport, ${c.L(c.lossStreak.name)} viendrait de battre un record (${c.lossStreak.n} d'affil\xE9e). H\xE9las, c'est du kart.` : null },
+    { id: "o-spi-9", tones: TAQ, t: () => `Ce midi, quelqu'un a touch\xE9 le fond. Puis a creus\xE9. Puis a trouv\xE9 une cave. Les d\xE9tails plus bas, \xE2mes sensibles s'abstenir.` },
+    { id: "o-spi-10", tones: ["piquant"], t: (c) => c.roastable(c.lossStreak.name) ? `Le service client de Nintendo a \xE9t\xE9 pr\xE9venu : la manette de ${c.L(c.lossStreak.name)} semble ne conna\xEEtre qu'une seule place.` : null }
   ],
   marathon: [
     { id: "o-mar-1", t: (c) => `${c.races} courses, ${fmtDuration(c.minutes)} de jeu. \xC0 ce stade, ce n'est plus une pause d\xE9jeuner, c'est un s\xE9minaire.` },
     { id: "o-mar-2", t: (c) => `${c.races} courses au compteur. Quelque part, une salade attend toujours d'\xEAtre mang\xE9e.` },
-    { id: "o-mar-3", t: (c) => `Session marathon : ${c.races} courses. Les manettes r\xE9clament des cong\xE9s pay\xE9s.` }
+    { id: "o-mar-3", t: (c) => `Session marathon : ${c.races} courses. Les manettes r\xE9clament des cong\xE9s pay\xE9s.` },
+    { id: "o-mar-4", tones: TAQ, t: (c) => `${c.races} courses. \xC0 ce rythme, la pause d\xE9jeuner va bient\xF4t figurer sur l'organigramme.` },
+    { id: "o-mar-5", t: (c) => `${fmtDuration(c.minutes)} de kart. Les plats ont refroidi, les ego beaucoup moins.` },
+    { id: "o-mar-6", tones: ["piquant"], t: (c) => `${c.races} courses au programme : assez pour que tout le monde gagne au moins un peu. Spoiler : non.` },
+    { id: "o-mar-7", t: (c) => `Session XXL de ${c.races} courses. Les manettes ont des ampoules, les pilotes ont des excuses.` },
+    { id: "o-mar-8", tones: TAQ, t: (c) => `${c.races} courses d'affil\xE9e. Quelque part, un agenda Outlook pleure en silence.` },
+    { id: "o-mar-9", tones: ["piquant"], t: (c) => `${fmtDuration(c.minutes)} de jeu, ${c.races} courses. Si on mettait la m\xEAme \xE9nergie dans les relances clients, on serait cot\xE9s en bourse.` }
   ],
   courte: [
     { id: "o-crt-1", t: (c) => `Session express : ${c.races} courses, \xE0 peine le temps de choisir son kart. ${c.L(c.mvp.name)} n'a pas perdu une minute.` },
     { id: "o-crt-2", t: (c) => `Format court aujourd'hui, ${c.races} courses. Juste assez pour que ${c.L(c.mvp.name)} fasse le malin, pas assez pour que les autres s'en remettent.` },
-    { id: "o-crt-3", t: (c) => `${c.races} courses seulement. Un amuse-bouche, et ${c.L(c.mvp.name)} s'est quand m\xEAme servi en premier.` }
+    { id: "o-crt-3", t: (c) => `${c.races} courses seulement. Un amuse-bouche, et ${c.L(c.mvp.name)} s'est quand m\xEAme servi en premier.` },
+    { id: "o-crt-4", tones: TAQ, t: (c) => `${c.races} courses et au revoir. Une session format pastille Vichy : courte, mais elle reste en travers.` },
+    { id: "o-crt-5", t: (c) => `Session \xE9clair de ${c.races} courses. Le temps de dire \xAB je chauffe \xBB, c'\xE9tait fini.` },
+    { id: "o-crt-6", tones: ["piquant"], t: (c) => `${c.races} courses seulement : trop peu pour une remontada, largement assez pour une humiliation.` },
+    { id: "o-crt-7", t: (c) => `Format mini ce midi (${c.races} courses). ${c.L(c.mvp.name)} a quand m\xEAme trouv\xE9 le temps d'\xEAtre insupportable.` },
+    { id: "o-crt-8", tones: TAQ, t: (c) => `${c.races} courses, chrono serr\xE9. Certains n'ont pas fini de r\xE9gler leur si\xE8ge que ${c.L(c.mvp.name)} f\xEAtait d\xE9j\xE0.` }
   ],
   standard: [],
   any: [
@@ -384,7 +421,27 @@ var OPEN = {
     { id: "o-any-6", t: () => `Session termin\xE9e, manettes pos\xE9es, excuses en pr\xE9paration. Voici le d\xE9brief.` },
     { id: "o-any-7", tones: TAQ, t: () => `Le paddock a parl\xE9. Et il n'a pas \xE9t\xE9 tendre.` },
     { id: "o-any-8", t: () => `Une session de plus dans la l\xE9gende. Une petite l\xE9gende, certes. Mais une l\xE9gende.` },
-    { id: "o-any-9", t: (c) => `${c.races} courses, ${pl(c.table.length, "pilote")}, z\xE9ro piti\xE9. Le d\xE9brief.` }
+    { id: "o-any-9", t: (c) => `${c.races} courses, ${pl(c.table.length, "pilote")}, z\xE9ro piti\xE9. Le d\xE9brief.` },
+    { id: "o-any-10", tones: TAQ, t: () => `R\xE9sum\xE9 de la session pour ceux qui ont d\xE9tourn\xE9 le regard : il y a eu des larmes, des carapaces, et une totale absence de fair-play. Parfait.` },
+    { id: "o-any-11", t: () => `Les manettes ont refroidi, les rancunes non. Voici le d\xE9brief.` },
+    { id: "o-any-12", tones: ["piquant"], t: () => `Session termin\xE9e. Les gagnants vont en parler toute la semaine, les perdants vont parler de la manette toute la semaine. \xC9quilibre parfait.` },
+    { id: "o-any-13", t: (c) => `${pl(c.table.length, "pilote")} sont entr\xE9s sur la piste, ${pl(c.table.length, "pilote")} en sont ressortis. Pas tous avec la m\xEAme mine.` },
+    { id: "o-any-14", tones: TAQ, t: () => `Comme chaque midi, le kart a fait ce qu'il fait de mieux : r\xE9v\xE9ler la vraie nature des coll\xE8gues.` },
+    { id: "o-any-15", tones: ["piquant"], t: () => `On a assist\xE9 ce midi \xE0 du tr\xE8s grand kart. Et aussi au reste du peloton.` },
+    { id: "o-any-16", t: () => `Le drapeau \xE0 damier est tomb\xE9. Certains l'ont vu de pr\xE8s, d'autres en diff\xE9r\xE9.` },
+    { id: "o-any-17", tones: TAQ, t: () => `Session termin\xE9e. Le fair-play a \xE9t\xE9 aper\xE7u une fois, vers la course 3, puis plus rien.` },
+    { id: "o-any-18", tones: ["piquant"], t: () => `Encore une session qui prouve que la mauvaise foi est une \xE9nergie renouvelable.` },
+    { id: "o-any-19", t: (c) => `D\xE9brief de la session de ${fmtTime(c.start)}. Les faits, rien que les faits, et un peu de m\xE9chancet\xE9 gratuite.` },
+    { id: "o-any-20", tones: TAQ, t: () => `Ce midi, on a vu du talent, de la chance et beaucoup de gens qui confondaient les deux.` },
+    { id: "o-any-21", tones: ["piquant"], t: () => `Le paddock a encore servi de cour de r\xE9cr\xE9ation pour adultes surdipl\xF4m\xE9s. R\xE9sultats ci-dessous, contestations au fond \xE0 gauche.` },
+    { id: "o-any-22", t: () => `Les virages ont \xE9t\xE9 pris, parfois dans le bon sens. Le d\xE9brief.` },
+    { id: "o-any-23", tones: TAQ, t: () => `Personne n'est mort, mais quelques \xE9gos sont en r\xE9animation. Le point.` },
+    { id: "o-any-24", tones: ["piquant"], t: () => `Grande session de kart, petite session de dignit\xE9. D\xE9tails ci-dessous.` },
+    { id: "o-any-25", t: (c) => `${pl(c.races, "course")} plus tard, la hi\xE9rarchie a parl\xE9. Elle n'a pas pris de gants.` },
+    { id: "o-any-26", tones: TAQ, t: () => `On a fait les comptes : beaucoup de bananes, peu de remords.` },
+    { id: "o-any-27", tones: ["piquant"], t: () => `Ce midi, Mario Kart a encore servi de th\xE9rapie de groupe. Le diagnostic n'est pas brillant pour tout le monde.` },
+    { id: "o-any-28", t: () => `Les feux sont \xE9teints, les comptes sont faits, les excuses sont pr\xEAtes. Voici le d\xE9brief.` },
+    { id: "o-any-29", tones: TAQ, t: () => `Il y a eu du sport, du spectacle et des cris \xE9touff\xE9s pour ne pas d\xE9ranger l'open space. Le r\xE9sum\xE9.` }
   ],
   sobre: [
     { id: "o-sob-1", t: () => `Session termin\xE9e. Voici le r\xE9sum\xE9 du jour, sans fioritures et presque sans mauvaise foi.` },
@@ -400,7 +457,24 @@ var MVP = [
   { id: "m-4", tones: TAQ, t: (c) => `Au sommet : *${c.L(c.mvp.name)}*, ${fmtAvg(c.mvp.avg)} de moyenne, ${pl(c.mvp.wins, "victoire")}. Le troph\xE9e est imaginaire, la fiert\xE9 beaucoup moins.` },
   { id: "m-5", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* repart avec la premi\xE8re place (${fmtAvg(c.mvp.avg)}). Profite, \xE7a ne dure jamais tr\xE8s longtemps ici.` },
   { id: "m-6", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* a r\xE9gn\xE9 sur la session avec ${fmtAvg(c.mvp.avg)} de moyenne. Le pouvoir monte vite, on surveille.` },
-  { id: "m-sob", tones: ["sobre"], t: (c) => `*${c.L(c.mvp.name)}* termine en t\xEAte avec ${fmtAvg(c.mvp.avg)} de moyenne et ${pl(c.mvp.wins, "victoire")}. Bravo.` }
+  { id: "m-sob", tones: ["sobre"], t: (c) => `*${c.L(c.mvp.name)}* termine en t\xEAte avec ${fmtAvg(c.mvp.avg)} de moyenne et ${pl(c.mvp.wins, "victoire")}. Bravo.` },
+  { id: "m-7", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* finit en t\xEAte (${fmtAvg(c.mvp.avg)}). On va devoir l'entendre jusqu'\xE0 jeudi, merci \xE0 tous.` },
+  { id: "m-8", tones: TAQ, t: (c) => `Couronne pour *${c.L(c.mvp.name)}* : ${fmtAvg(c.mvp.avg)} de moyenne, ${pl(c.mvp.wins, "victoire")}. Que quelqu'un lui retire avant que \xE7a devienne une personnalit\xE9.` },
+  { id: "m-9", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* gagne la session (${fmtAvg(c.mvp.avg)}). Les autres affirment avoir \xAB laiss\xE9 gagner \xBB. Personne n'y croit, eux non plus.` },
+  { id: "m-10", tones: TAQ, t: (c) => `Premier : *${c.L(c.mvp.name)}*, ${fmtAvg(c.mvp.avg)}. Le genre de stat qu'on glisse l'air de rien \xE0 la machine \xE0 caf\xE9, trois fois par jour.` },
+  { id: "m-11", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* s'adjuge la session avec ${fmtAvg(c.mvp.avg)}. Humilit\xE9 attendue : z\xE9ro. Humilit\xE9 constat\xE9e : moins que \xE7a.` },
+  { id: "m-12", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* termine num\xE9ro un (${fmtAvg(c.mvp.avg)}). Le LinkedIn post est probablement d\xE9j\xE0 en brouillon.` },
+  { id: "m-13", tones: TAQ, t: (c) => `M\xE9daille d'or pour *${c.L(c.mvp.name)}* (${fmtAvg(c.mvp.avg)}). Elle est en chocolat, comme le niveau des autres.` },
+  { id: "m-14", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* domine avec ${fmtAvg(c.mvp.avg)} de moyenne. Les adversaires ont servi de d\xE9cor, et le d\xE9cor \xE9tait un peu terne.` },
+  { id: "m-15", tones: TAQ, t: (c) => c.mvp.wins === 0 ? `*${c.L(c.mvp.name)}* gagne la session sans gagner une seule course (${fmtAvg(c.mvp.avg)}). La r\xE9gularit\xE9, cette arme des gens sans panache.` : null },
+  { id: "m-16", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* en haut de l'affiche (${fmtAvg(c.mvp.avg)}). Un exploit qui sera racont\xE9 avec toute la modestie habituelle. Aucune.` },
+  { id: "m-17", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* l'emporte (${fmtAvg(c.mvp.avg)}). Ce n'est pas du talent, c'est de l'acharnement sur des coll\xE8gues sans d\xE9fense.` },
+  { id: "m-18", tones: TAQ, t: (c) => `*${c.L(c.mvp.name)}* signe ${fmtAvg(c.mvp.avg)} de moyenne et repart avec la couronne. Elle est trop grande, mais l'ego comble le vide.` },
+  { id: "m-19", tones: TAQ, t: (c) => `Vainqueur du jour : *${c.L(c.mvp.name)}* (${fmtAvg(c.mvp.avg)}). On applaudit, mais pas trop fort, \xE7a encourage.` },
+  { id: "m-20", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* finit premier avec ${pl(c.mvp.wins, "victoire")}. Statistiquement, il fallait bien que quelqu'un soit bon. Ce n'\xE9tait pas oblig\xE9 d'\xEAtre aussi p\xE9nible.` },
+  { id: "m-21", tones: TAQ, t: (c) => `Le tr\xF4ne du jour revient \xE0 *${c.L(c.mvp.name)}* (${fmtAvg(c.mvp.avg)}). Dur\xE9e de r\xE8gne estim\xE9e : jusqu'\xE0 demain midi, grand maximum.` },
+  { id: "m-22", tones: ["piquant"], t: (c) => `*${c.L(c.mvp.name)}* termine devant tout le monde (${fmtAvg(c.mvp.avg)}). Une performance qui force le respect et, surtout, l'agacement.` },
+  { id: "m-sob2", tones: ["sobre"], t: (c) => `Belle session de *${c.L(c.mvp.name)}*, premier avec ${fmtAvg(c.mvp.avg)} de moyenne.` }
 ];
 var FLOP = [
   { id: "f-1", tones: TAQ, t: (c) => `\xC0 l'autre bout du classement, ${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) a fait preuve d'une g\xE9n\xE9rosit\xE9 rare envers ses adversaires.` },
@@ -410,7 +484,25 @@ var FLOP = [
   { id: "f-5", tones: TAQ, t: (c) => `C\xF4t\xE9 cuill\xE8re de bois : ${c.L(c.flop.name)}, ${fmtAvg(c.flop.avg)} de moyenne. C'est l'intention qui compte.` },
   { id: "f-6", tones: TAQ, t: (c) => `${c.L(c.flop.name)} termine en queue de peloton (${fmtAvg(c.flop.avg)}). Le jeu propose un mode 50cc, on dit \xE7a, on ne dit rien.` },
   { id: "f-p1", tones: ["piquant"], t: (c) => c.flop.lasts >= 4 ? `${c.L(c.flop.name)} : ${c.flop.lasts} quatri\xE8mes places. \xC0 ce stade, ce n'est plus une contre-performance, c'est une ligne \xE9ditoriale.` : null },
-  { id: "f-p2", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} finit avec ${fmtAvg(c.flop.avg)} de moyenne. On a v\xE9rifi\xE9 : la manette \xE9tait bien branch\xE9e.` }
+  { id: "f-p2", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} finit avec ${fmtAvg(c.flop.avg)} de moyenne. On a v\xE9rifi\xE9 : la manette \xE9tait bien branch\xE9e.` },
+  { id: "f-7", tones: TAQ, t: (c) => `${c.L(c.flop.name)} ferme la marche (${fmtAvg(c.flop.avg)}). Un r\xF4le ingrat mais essentiel : sans dernier, pas de premier.` },
+  { id: "f-8", tones: TAQ, t: (c) => `${c.L(c.flop.name)} termine dernier avec ${fmtAvg(c.flop.avg)}. Au moins, la vue sur le reste du peloton \xE9tait d\xE9gag\xE9e.` },
+  { id: "f-9", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) a fait une session d'une g\xE9n\xE9rosit\xE9 confondante : tout le monde est reparti avec des points, sauf sa propre personne.` },
+  { id: "f-10", tones: TAQ, t: (c) => `Lanterne rouge : ${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}). On ne parle pas d'\xE9chec, on parle de \xAB marge de progression vertigineuse \xBB.` },
+  { id: "f-11", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} boucle le classement \xE0 ${fmtAvg(c.flop.avg)}. Il para\xEEt que l'important, c'est de participer. ${c.L(c.flop.name)} a beaucoup particip\xE9.` },
+  { id: "f-12", tones: TAQ, t: (c) => `${c.L(c.flop.name)} est dernier (${fmtAvg(c.flop.avg)}), mais dernier avec style. Enfin, dernier.` },
+  { id: "f-13", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} : ${fmtAvg(c.flop.avg)} de moyenne. M\xEAme le Lakitu qui rep\xEAche les pilotes commence \xE0 le reconna\xEEtre.` },
+  { id: "f-14", tones: TAQ, t: (c) => `En bas du tableau, ${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}). Le classement se lit de haut en bas ; ${c.L(c.flop.name)} pr\xE9f\xE8re l'inverse.` },
+  { id: "f-15", tones: ["piquant"], t: (c) => c.flop.lasts >= 3 ? `${c.flop.lasts} quatri\xE8mes places pour ${c.L(c.flop.name)}. Le podium a quatre marches, et ${c.L(c.flop.name)} a r\xE9serv\xE9 la derni\xE8re \xE0 l'ann\xE9e.` : null },
+  { id: "f-16", tones: TAQ, t: (c) => `${c.L(c.flop.name)} h\xE9rite de la cuill\xE8re de bois (${fmtAvg(c.flop.avg)}). Elle sera expos\xE9e au paddock, \xE0 c\xF4t\xE9 des excuses.` },
+  { id: "f-17", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} finit \xE0 ${fmtAvg(c.flop.avg)}. On a envisag\xE9 une cagnotte pour des cours particuliers, mais personne n'a voulu perdre un concurrent aussi pratique.` },
+  { id: "f-18", tones: TAQ, t: (c) => `${c.L(c.flop.name)} conclut la session en derni\xE8re position (${fmtAvg(c.flop.avg)}). Pas grave, demain est un autre jour. Probablement pareil.` },
+  { id: "f-19", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) a pass\xE9 la session \xE0 admirer les pots d'\xE9chappement des autres. Beaux pots, au demeurant.` },
+  { id: "f-20", tones: TAQ, t: (c) => `Dernier du jour : ${c.L(c.flop.name)}, ${fmtAvg(c.flop.avg)}. Le kart, c'est comme le v\xE9lo : \xE7a ne s'oublie pas. Sauf apparemment.` },
+  { id: "f-21", tones: ["piquant"], t: (c) => `${c.L(c.flop.name)} termine bon dernier (${fmtAvg(c.flop.avg)}). Toutes les courses ont quand m\xEAme \xE9t\xE9 termin\xE9es, ce qui, vu de loin, ressemblait \xE0 un d\xE9fi.` },
+  { id: "f-22", tones: TAQ, t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) a tenu \xE0 rappeler \xE0 tous qu'il y a toujours pire que soi. D\xE9monstration en direct.` },
+  { id: "f-23", tones: ["piquant"], t: (c) => c.flop.wins === 0 ? `${c.L(c.flop.name)} : ${fmtAvg(c.flop.avg)}, z\xE9ro victoire, z\xE9ro excuse valable. On a re\xE7u trois excuses non valables, cela dit.` : null },
+  { id: "f-24", tones: TAQ, t: (c) => `${c.L(c.flop.name)} cl\xF4ture le classement \xE0 ${fmtAvg(c.flop.avg)}. Officiellement, c'\xE9tait \xAB un nouveau style \xBB. Le style ne marche pas.` }
 ];
 var HIGHLIGHT = [
   { id: "h-ws1", t: (c) => c.winStreak && c.winStreak.name !== c.perfect ? `S\xE9rie du jour : ${c.L(c.winStreak.name)} a encha\xEEn\xE9 ${c.winStreak.n} victoires d'affil\xE9e. Un moment, on a cru \xE0 un bug.` : null },
@@ -424,26 +516,68 @@ var HIGHLIGHT = [
   { id: "h-wl", tones: TAQ, t: (c) => {
     const w = c.winless.filter((n) => c.roastable(n) && n !== c.flop.name);
     return w.length ? `${w.map(c.L).join(" et ")} ${w.length > 1 ? "repartent" : "repart"} sans la moindre victoire, mais avec beaucoup d'exp\xE9rience.` : null;
-  } }
+  } },
+  { id: "h-ws3", tones: ["piquant"], t: (c) => c.winStreak && c.winStreak.name !== c.perfect ? `${c.winStreak.n} victoires d'affil\xE9e pour ${c.L(c.winStreak.name)}. Les autres se sont relay\xE9s pour faire semblant de r\xE9sister.` : null },
+  { id: "h-ws4", t: (c) => c.winStreak && c.winStreak.name !== c.perfect ? `S\xE9quence infernale de ${c.L(c.winStreak.name)} : ${c.winStreak.n} victoires de rang. Le paddock a envisag\xE9 de d\xE9brancher la console.` : null },
+  { id: "h-up3", tones: ["piquant"], t: (c) => c.upset ? `${c.L(c.upset.name)} a battu ${c.L(c.upset.beat)} dans une course o\xF9 personne n'aurait mis\xE9 un centime. ${c.L(c.upset.beat)} demande un recomptage.` : null },
+  { id: "h-up4", t: (c) => c.upset ? `Le hold-up du jour est sign\xE9 ${c.L(c.upset.name)}, qui a d\xE9pouill\xE9 ${c.L(c.upset.beat)} en plein jour. Aucune plainte d\xE9pos\xE9e, juste beaucoup de honte.` : null },
+  { id: "h-pf2", tones: TAQ, t: (c) => c.perfect ? `${c.L(c.perfect)} : 100 % de victoires. On a v\xE9rifi\xE9 la manette, puis le pilote, puis notre propre sant\xE9 mentale.` : null },
+  { id: "h-eu2", tones: TAQ, t: (c) => c.eloUp ? `${c.L(c.eloUp.name)} prend +${c.eloUp.delta} points de cote. Quelque part, un algorithme commence \xE0 le respecter.` : null },
+  { id: "h-eu3", t: (c) => c.eloUp ? `La bonne affaire du jour : ${c.L(c.eloUp.name)}, +${c.eloUp.delta} points de cote. Achetez maintenant, \xE7a ne restera pas \xE0 ce prix.` : null },
+  { id: "h-ed2", tones: ["piquant"], t: (c) => c.eloDown && c.roastable(c.eloDown.name) && c.eloDown.name !== c.flop.name ? `Krach pour ${c.L(c.eloDown.name)} : ${c.eloDown.delta} points de cote. Les actionnaires demandent des comptes.` : null },
+  { id: "h-ed3", tones: TAQ, t: (c) => c.eloDown && c.roastable(c.eloDown.name) && c.eloDown.name !== c.flop.name ? `${c.L(c.eloDown.name)} perd ${-c.eloDown.delta} points de cote. Pas dernier, mais clairement en soldes.` : null },
+  { id: "h-ls2", tones: ["piquant"], t: (c) => c.lossStreak && c.roastable(c.lossStreak.name) && c.lossStreak.name !== c.flop.name ? `${c.L(c.lossStreak.name)} a encha\xEEn\xE9 ${c.lossStreak.n} quatri\xE8mes places. M\xEAme pas dernier au g\xE9n\xE9ral : un exploit dans l'exploit, \xE0 l'envers.` : null },
+  { id: "h-wl2", tones: ["piquant"], t: (c) => {
+    const w = c.winless.filter((n) => c.roastable(n) && n !== c.flop.name);
+    return w.length ? `Z\xE9ro victoire pour ${w.map(c.L).join(" et ")}. La premi\xE8re place, ${w.length > 1 ? "en ont" : "en a"} entendu parler, comme d'une l\xE9gende urbaine.` : null;
+  } },
+  { id: "h-wl3", tones: TAQ, t: (c) => {
+    const w = c.winless.filter((n) => c.roastable(n) && n !== c.flop.name);
+    return w.length ? `${w.map(c.L).join(" et ")} ${w.length > 1 ? "quittent" : "quitte"} la piste sans victoire. Mais avec de tr\xE8s belles trajectoires, para\xEEt-il.` : null;
+  } },
+  { id: "h-gen1", tones: TAQ, t: (c) => c.table.length >= 4 ? `Au milieu du classement, ${c.L(c.table[Math.floor(c.table.length / 2)].name)} a r\xE9ussi l'exploit d'\xEAtre parfaitement oubliable. C'est un talent aussi.` : null },
+  { id: "h-gen2", tones: ["piquant"], t: (c) => c.table.length >= 4 && c.roastable(c.table[c.table.length - 2].name) ? `Mention \xAB ouf \xBB pour ${c.L(c.table[c.table.length - 2].name)}, avant-dernier, sauv\xE9 de la cuill\xE8re de bois par plus maladroit encore.` : null }
 ];
 var TAKES_NONE = [
   { id: "t-n1", t: () => `Aucun Take aujourd'hui. Prudence ou manque d'imagination, l'histoire tranchera.` },
   { id: "t-n2", t: () => `Pas un seul Take pos\xE9. Les devins sont en RTT.` },
-  { id: "t-n3", t: () => `Z\xE9ro Take ce midi. Personne n'a os\xE9, et c'\xE9tait peut-\xEAtre le plus sage.` }
+  { id: "t-n3", t: () => `Z\xE9ro Take ce midi. Personne n'a os\xE9, et c'\xE9tait peut-\xEAtre le plus sage.` },
+  { id: "t-n4", tones: TAQ, t: () => `Aucun Take. Le paddock entier a eu peur d'avoir tort. Sage, mais d\xE9cevant.` },
+  { id: "t-n5", tones: ["piquant"], t: () => `Z\xE9ro Take aujourd'hui. Des pilotes sans opinion, on appelle \xE7a des passagers.` },
+  { id: "t-n6", t: () => `Pas de Take ce midi. La boule de cristal \xE9tait en maintenance.` },
+  { id: "t-n7", tones: TAQ, t: () => `Personne n'a pronostiqu\xE9. Courage, fuyons : la devise du jour.` },
+  { id: "t-n8", tones: ["piquant"], t: () => `Aucun Take pos\xE9. Facile d'avoir raison quand on ne dit rien.` }
 ];
 var TAKES_ALLWON = [
   { id: "t-w1", t: () => `Tous les Takes sont pass\xE9s. Soit vous \xEAtes devins, soit vous visez trop bas.` },
-  { id: "t-w2", t: () => `Sans-faute sur les Takes. Le paddock envisage de vous confier les pr\xE9visions m\xE9t\xE9o.` }
+  { id: "t-w2", t: () => `Sans-faute sur les Takes. Le paddock envisage de vous confier les pr\xE9visions m\xE9t\xE9o.` },
+  { id: "t-w3", tones: TAQ, t: () => `Tous les Takes sont pass\xE9s. Soit le paddock est devenu voyant, soit il ne prend plus aucun risque. On a notre petite id\xE9e.` },
+  { id: "t-w4", tones: ["piquant"], t: () => `100 % de Takes honor\xE9s. Le courage n'\xE9tait pas au rendez-vous, la r\xE9ussite si.` },
+  { id: "t-w5", t: () => `Grand chelem des pronostics. Madame Irma envisage une reconversion.` },
+  { id: "t-w6", tones: TAQ, t: () => `Tous les Takes valid\xE9s. \xC0 ce niveau, on ne parle plus de flair, on parle de d\xE9lit d'initi\xE9.` }
 ];
 var TAKES_ALLLOST = [
   { id: "t-l1", t: () => `Aucun Take n'a tenu. Nostradamus peut dormir tranquille.` },
   { id: "t-l2", t: () => `Z\xE9ro Take honor\xE9. L'avenir reste, pour l'instant, hors de port\xE9e du paddock.` },
-  { id: "t-l3", t: () => `Tous les Takes sont tomb\xE9s. On appelle \xE7a de l'optimisme, et c'est tr\xE8s bien.` }
+  { id: "t-l3", t: () => `Tous les Takes sont tomb\xE9s. On appelle \xE7a de l'optimisme, et c'est tr\xE8s bien.` },
+  { id: "t-l4", tones: TAQ, t: () => `Aucun Take n'a tenu debout. Le paddock voit l'avenir avec la pr\xE9cision d'un horoscope de gare.` },
+  { id: "t-l5", tones: ["piquant"], t: () => `Z\xE9ro sur toute la ligne. Si vous misiez de l'argent, la banque aurait d\xE9j\xE0 appel\xE9.` },
+  { id: "t-l6", t: () => `Tous les Takes sont rat\xE9s. L'avenir a refus\xE9 de coop\xE9rer.` },
+  { id: "t-l7", tones: TAQ, t: () => `Carton plein dans le mauvais sens. Les devins du jour sont pri\xE9s de rendre leur boule de cristal.` },
+  { id: "t-l8", tones: ["piquant"], t: () => `Pas un Take honor\xE9. M\xEAme en lisant le marc de caf\xE9, vous auriez fait mieux.` },
+  { id: "t-l9", t: () => `Aucun pronostic r\xE9alis\xE9. La piste a gard\xE9 ses secrets, et ses humiliations.` }
 ];
 var TAKES_MIXED = [
   { id: "t-m1", t: () => `Quelques visionnaires, quelques r\xEAveurs. Comme d'habitude.` },
   { id: "t-m2", t: () => `Le paddock fait ses comptes : il y a les voyants, et il y a les autres.` },
-  { id: "t-m3", t: () => `Certains ont vu juste, d'autres ont vu grand.` }
+  { id: "t-m3", t: () => `Certains ont vu juste, d'autres ont vu grand.` },
+  { id: "t-m4", tones: TAQ, t: () => `Bilan contrast\xE9 : des proph\xE8tes et des mythomanes. On vous laisse deviner qui est qui.` },
+  { id: "t-m5", tones: ["piquant"], t: () => `Quelques Takes en or, quelques Takes en carton. Le carton, on le recycle demain.` },
+  { id: "t-m6", t: () => `Les uns encaissent, les autres expliquent. Comme \xE0 chaque fois.` },
+  { id: "t-m7", tones: TAQ, t: () => `Pour certains, le flair. Pour d'autres, le flop. L'\xE9quilibre cosmique est pr\xE9serv\xE9.` },
+  { id: "t-m8", tones: ["piquant"], t: () => `Il y a ceux qui ont vu juste, et ceux qui ont vu ce qu'ils voulaient voir.` },
+  { id: "t-m9", t: () => `Score mitig\xE9 c\xF4t\xE9 pronostics. Les gagnants sont pri\xE9s de ne pas le rappeler toutes les cinq minutes.` },
+  { id: "t-m10", tones: TAQ, t: () => `Moiti\xE9 devins, moiti\xE9 r\xEAveurs. Comme un comit\xE9 de direction, en somme.` }
 ];
 var CLOSE = [
   { id: "c-1", t: () => `Tous les d\xE9tails, les courbes et les excuses sont au paddock.` },
@@ -451,7 +585,22 @@ var CLOSE = [
   { id: "c-3", t: () => `Rendez-vous \xE0 la prochaine session pour la revanche. Ou pour la confirmation.` },
   { id: "c-4", t: () => `Le paddock est ouvert pour ceux qui veulent revivre \xE7a au ralenti.` },
   { id: "c-5", tones: TAQ, t: () => `Prochaine session bient\xF4t. D'ici l\xE0, entra\xEEnez-vous. Certains plus que d'autres.` },
-  { id: "c-sob", tones: ["sobre"], t: () => `Le d\xE9tail est sur le paddock. Bon apr\xE8s-midi \xE0 tous.` }
+  { id: "c-sob", tones: ["sobre"], t: () => `Le d\xE9tail est sur le paddock. Bon apr\xE8s-midi \xE0 tous.` },
+  { id: "c-6", tones: TAQ, t: () => `Les stats compl\xE8tes sont au paddock. Les perdants peuvent y chercher une excuse, il y en a forc\xE9ment une cach\xE9e dans un graphique.` },
+  { id: "c-7", tones: ["piquant"], t: () => `Le d\xE9tail est au paddock. \xC2mes fragiles, \xE9vitez l'onglet Rivalit\xE9s.` },
+  { id: "c-8", t: () => `Courbes, cotes et chiffres qui font mal : tout est au paddock.` },
+  { id: "c-9", tones: TAQ, t: () => `Revanche au prochain midi. Les rancunes, elles, n'attendent pas.` },
+  { id: "c-10", tones: ["piquant"], t: () => `Rendez-vous demain. Les m\xEAmes, en esp\xE9rant un autre r\xE9sultat. C'est la d\xE9finition de la folie, mais bon.` },
+  { id: "c-11", t: () => `La session est archiv\xE9e. Les souvenirs, eux, sont en libre acc\xE8s au paddock.` },
+  { id: "c-12", tones: TAQ, t: () => `Tout est consign\xE9 au paddock. Il n'y a pas de droit \xE0 l'oubli ici.` },
+  { id: "c-13", tones: ["piquant"], t: () => `Chiffres au paddock. R\xE9clamations par \xE9crit, en trois exemplaires, \xE0 la poubelle.` },
+  { id: "c-14", t: () => `Le paddock garde tout en m\xE9moire. Vraiment tout.` },
+  { id: "c-15", tones: TAQ, t: () => `Les d\xE9tails sont en ligne. Pour l'honneur perdu, il faudra repasser.` },
+  { id: "c-16", tones: ["piquant"], t: () => `Rendez-vous au paddock pour revoir la session au ralenti. Certains passages sont d\xE9conseill\xE9s aux moins de 18 ans de carri\xE8re.` },
+  { id: "c-17", t: () => `Prochain d\xE9part au prochain midi. \xC9chauffez les pouces, et la mauvaise foi.` },
+  { id: "c-18", tones: TAQ, t: () => `Le classement complet est au paddock, imprimable et encadrable pour les vainqueurs, br\xFBlable pour les autres.` },
+  { id: "c-19", tones: ["piquant"], t: () => `Voil\xE0 pour aujourd'hui. Ceux qui veulent pleurer, le paddock a des graphiques pr\xE9vus pour \xE7a.` },
+  { id: "c-20", t: () => `Les stats attendent au paddock. Elles ne mentent pas, elles, contrairement \xE0 certains.` }
 ];
 function pick(list, c, slot, used) {
   const ok = list.filter((v) => (v.tones ?? ALL).includes(c.o.tone)).map((v) => ({ v, s: v.t(c) })).filter((x2) => x2.s);
@@ -522,7 +671,13 @@ var EXTRA = [
   { id: "x-1", tones: TAQ, t: () => `Prolongations ! Des courses ont \xE9t\xE9 jou\xE9es apr\xE8s le d\xE9brief. Visiblement, quelqu'un n'avait pas dig\xE9r\xE9 le premier r\xE9sultat.` },
   { id: "x-2", t: () => `On croyait la session termin\xE9e. Erreur : il y a eu du rab, et le classement a boug\xE9.` },
   { id: "x-3", tones: TAQ, t: () => `Rab de kart : quelques courses en plus, pour ceux qui aiment souffrir. Classement mis \xE0 jour.` },
-  { id: "x-sob", tones: ["sobre"], t: () => `Quelques courses ont \xE9t\xE9 ajout\xE9es apr\xE8s le d\xE9brief. Voici le classement mis \xE0 jour.` }
+  { id: "x-sob", tones: ["sobre"], t: () => `Quelques courses ont \xE9t\xE9 ajout\xE9es apr\xE8s le d\xE9brief. Voici le classement mis \xE0 jour.` },
+  { id: "x-4", tones: ["piquant"], t: () => `Prolongations ! Certains ont refus\xE9 le verdict et sont retourn\xE9s se faire battre une deuxi\xE8me fois. Respect.` },
+  { id: "x-5", tones: TAQ, t: () => `Le d\xE9brief \xE9tait \xE0 peine publi\xE9 que la console \xE9tait rallum\xE9e. Le mot \xAB fin \xBB n'a pas \xE9t\xE9 compris par tout le monde.` },
+  { id: "x-6", t: () => `Rab de courses apr\xE8s le d\xE9brief. Classement mis \xE0 jour, ego aussi.` },
+  { id: "x-7", tones: ["piquant"], t: () => `Quelques courses en plus, juste pour le plaisir de souffrir encore un peu. Nouveau classement ci-dessous.` },
+  { id: "x-8", tones: TAQ, t: () => `Prolongations jou\xE9es. Personne ne voulait finir sur une d\xE9faite, r\xE9sultat : certains finissent sur deux.` },
+  { id: "x-9", t: () => `Mise \xE0 jour du classement : la session a jou\xE9 les arr\xEAts de jeu.` }
 ];
 function buildExtra(f, o) {
   const used = [];
@@ -550,7 +705,21 @@ var REMIND = [
   { id: "r-8", t: (d) => `Pr\xE9dire l'avenir, c'est facile. Le faire avant ${d}, c'est plus sportif. \xC0 vos Takes.` },
   { id: "r-9", tones: ["piquant"], t: () => `Les Takes sont ouverts. Vu les r\xE9sultats de certains, un pronostic sur leur propre victoire rel\xE8verait de la science-fiction. Mais on ne juge pas.` },
   { id: "r-s1", tones: ["sobre"], t: (d) => `Rappel : les Takes sont ouverts jusqu'\xE0 ${d}. Un pronostic par pilote.` },
-  { id: "r-s2", tones: ["sobre"], t: (d) => `Les Takes du jour sont ouverts jusqu'\xE0 ${d}. Bonne chance \xE0 tous.` }
+  { id: "r-s2", tones: ["sobre"], t: (d) => `Les Takes du jour sont ouverts jusqu'\xE0 ${d}. Bonne chance \xE0 tous.` },
+  { id: "r-10", tones: TAQ, t: (d) => `Les Takes ferment \xE0 ${d}. Apr\xE8s, il ne restera que la mauvaise foi, et elle ne rapporte aucun point.` },
+  { id: "r-11", tones: ["piquant"], t: () => `Il est temps de poser vos Takes. Ou de continuer \xE0 faire semblant d'avoir du travail, au choix.` },
+  { id: "r-12", t: (d) => `Pronostics ouverts jusqu'\xE0 ${d}. Un Take, c'est gratuit. L'humiliation qui suit aussi.` },
+  { id: "r-13", tones: TAQ, t: () => `Qui va briller, qui va sombrer ? Les Takes, c'est maintenant. Les \xAB je le savais \xBB, c'est jamais.` },
+  { id: "r-14", tones: ["piquant"], t: (d) => `Derni\xE8re ligne droite avant ${d} pour vos Takes. Les frileux s'abstiendront, comme d'habitude.` },
+  { id: "r-15", t: () => `C'est l'heure de pr\xE9dire l'avenir. La piste se chargera de le contredire.` },
+  { id: "r-16", tones: TAQ, t: (d) => `Takes ouverts jusqu'\xE0 ${d}. Pensez au double take : deux fois plus de risques, deux fois plus de honte, jusqu'\xE0 200 points.` },
+  { id: "r-17", tones: ["piquant"], t: () => `Les Takes sont ouverts. On attend en particulier les grandes gueules d'hier. Oui, vous.` },
+  { id: "r-18", t: (d) => `Votre pronostic avant ${d}, s'il vous pla\xEEt. Le paddock prend les paris, pas les excuses.` },
+  { id: "r-19", tones: TAQ, t: () => `Les Takes sont ouverts. Pariez sur vous-m\xEAme si vous avez du cran, sur les autres si vous \xEAtes lucides.` },
+  { id: "r-20", tones: ["piquant"], t: () => `Rappel : un Take non pos\xE9 est un Take qui ne pourra jamais vous ridiculiser. Mais c'est moins dr\xF4le.` },
+  { id: "r-21", t: (d) => `\xC0 vos pronostics, jusqu'\xE0 ${d}. Les cotes sont calcul\xE9es, les ego aussi.` },
+  { id: "r-22", tones: TAQ, t: () => `Takes ouverts. Le paddock a besoin de proph\xE8tes, et \xE0 d\xE9faut, de gens qui se trompent avec panache.` },
+  { id: "r-23", tones: ["piquant"], t: (d) => `Jusqu'\xE0 ${d} pour poser votre Take. Apr\xE8s, on ne veut plus entendre \xAB j'allais le dire \xBB.` }
 ];
 function buildReminder(r, o) {
   const ok = REMIND.filter((v2) => (v2.tones ?? ALL).includes(o.tone));
@@ -609,7 +778,49 @@ function composeMessage(kind, p, opts = {}) {
   if (!f) return { error: "Aucune course ce jour-l\xE0" };
   return kind === "extra" ? buildExtra(f, o) : buildDebrief(f, o, opts.story);
 }
-function aiStoryPrompt(f, o) {
+var STORY_ANGLES = [
+  "commentateur sportif t\xE9l\xE9 en roue libre, qui s'emballe pour des broutilles",
+  "proc\xE8s-verbal de gendarmerie, ton administratif glacial, constatations factuelles",
+  "documentaire animalier : le paddock observ\xE9 comme une savane, pr\xE9dateurs et proies",
+  "bulletin m\xE9t\xE9o : anticyclone sur le leader, d\xE9pression sur la lanterne rouge",
+  "chronique boursi\xE8re : cotes qui flambent, actions qui d\xE9vissent, conseils aux investisseurs",
+  "critique gastronomique : la session go\xFBt\xE9e comme un menu, plats r\xE9ussis et plats renvoy\xE9s en cuisine",
+  "compte rendu de r\xE9union de service, langue de bois manag\xE9riale, plan d'action ridicule",
+  "polar noir : narrateur blas\xE9, ville sous la pluie, coupable tout d\xE9sign\xE9",
+  "conte pour enfants qui tourne mal, morale cruelle \xE0 la fin",
+  "communiqu\xE9 de presse de crise, excuses officielles au nom des perdants",
+  "avis client sur une plateforme de r\xE9servation, \xE9toiles et r\xE9clamations",
+  "trag\xE9die classique en prose : h\xE9ros, chute, ch\u0153ur antique qui commente",
+  "notice de montage su\xE9doise : \xE9tapes num\xE9rot\xE9es implicites, pi\xE8ces manquantes",
+  "fiche d'\xE9valuation annuelle : points forts, axes d'am\xE9lioration, objectifs SMART absurdes",
+  "chronique judiciaire : le tribunal du paddock rend son verdict",
+  "guide touristique qui fait visiter le classement, du sommet jusqu'aux bas-fonds"
+];
+function storyAngle(day, salt = "") {
+  const i = seedOf(`angle|${day}|${salt}`) % STORY_ANGLES.length;
+  const prev = seedOf(`angle|${prevDayKey(day)}|`) % STORY_ANGLES.length;
+  return STORY_ANGLES[i === prev ? (i + 1) % STORY_ANGLES.length : i];
+}
+var prevDayKey = (day) => {
+  const d = /* @__PURE__ */ new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+var WORN_OUT = [
+  "transformer le circuit en propri\xE9t\xE9 priv\xE9e",
+  "pendant ce temps",
+  "le\xE7on de",
+  "avec une insolence",
+  "\xE9rigeant",
+  "promenade de sant\xE9",
+  "r\xE9cital",
+  "sans trembler",
+  "a r\xE9gn\xE9",
+  "la r\xE9gularit\xE9 au rang de",
+  "modeste",
+  "remarquable"
+];
+function aiStoryPrompt(f, o, recent = [], angle = "") {
   const L = o.label;
   const facts = {
     courses: f.races,
@@ -624,7 +835,7 @@ function aiStoryPrompt(f, o) {
   const tone = {
     sobre: "Ton bienveillant et l\xE9ger : humour doux, aucune moquerie nominative, f\xE9licite le vainqueur.",
     taquin: "Ton de chambrage entre coll\xE8gues : ironie, fausse emphase, autod\xE9rision. Taquine le dernier sans jamais l'humilier.",
-    piquant: "Ton piquant et pince-sans-rire, plus mordant, mais toujours bon enfant et sans m\xE9chancet\xE9."
+    piquant: "Ton piquant, sal\xE9 et pince-sans-rire : vacheries \xE9l\xE9gantes, mauvaise foi assum\xE9e, chutes qui piquent. On chambre fort le dernier et on d\xE9gonfle l'ego du premier, mais toujours bon enfant, jamais humiliant ni vulgaire."
   }[o.tone];
   const system = [
     "Tu \xE9cris le d\xE9brief Slack d'une session de Mario Kart jou\xE9e entre coll\xE8gues \xE0 la pause de midi, dans une entreprise.",
@@ -633,7 +844,14 @@ function aiStoryPrompt(f, o) {
     "Une belle plume : ironie, images inattendues, chutes. Exemple d'esprit : \xAB Waouh, waouh, waouh. Mais que s'est-il pass\xE9 aujourd'hui ? Roro a survol\xE9 ses adversaires. Non, je plaisante. \xBB",
     "R\xE8gles : n'invente aucun chiffre ni aucun fait, utilise uniquement les donn\xE9es fournies. Ne mentionne ni le travail, ni les r\xE9sultats de l'entreprise, ni le physique, ni la vie priv\xE9e.",
     `Pilotes \xE0 ne jamais chambrer nomm\xE9ment : ${o.optout.map(L).join(", ") || "aucun"}. N'accorde pas de genre aux pilotes (\xE9vite il/elle, pr\xE9f\xE8re leur pr\xE9nom).`,
-    "Le classement d\xE9taill\xE9 et les Takes sont ajout\xE9s automatiquement apr\xE8s ton texte : ne les recopie pas."
+    "Le classement d\xE9taill\xE9 et les Takes sont ajout\xE9s automatiquement apr\xE8s ton texte : ne les recopie pas.",
+    ...angle ? [`Angle impos\xE9 pour aujourd'hui : ${angle}. Tiens-le du d\xE9but \xE0 la fin, sans l'annoncer.`] : [],
+    `Varie la structure : ne commence pas par le nom du vainqueur, et n'utilise aucune de ces tournures us\xE9es : ${WORN_OUT.join(", ")}.`,
+    ...recent.length ? [
+      "Tes derniers d\xE9briefs (d\xE9j\xE0 publi\xE9s). N'en r\xE9utilise NI les images, NI les m\xE9taphores, NI les chutes, NI la fa\xE7on de commencer :",
+      ...recent.slice(0, 8).map((r) => `- ${r.replace(/\s+/g, " ").slice(0, 400)}`)
+    ] : [],
+    "Termine par une phrase compl\xE8te, avec un point final."
   ].join("\n");
   return { system, user: `Donn\xE9es de la session :
 ${JSON.stringify(facts)}` };
@@ -850,12 +1068,12 @@ function parseNews(raw) {
   const list = Array.isArray(out?.news) ? out.news : [];
   return list.map((n) => ({ titre: String(n?.titre ?? "").trim().slice(0, 140), resume: String(n?.resume ?? "").trim().slice(0, 240) })).filter((n) => n.titre.length > 5).slice(0, 10);
 }
-function horoscopePrompt(day, facts, news, o) {
+function horoscopePrompt(day, facts, news, o, recent = []) {
   const L = o.label;
   const tone = {
     sobre: "Humour absurde et bienveillant, aucune moquerie appuy\xE9e.",
     taquin: "Chambrage entre coll\xE8gues : fausse solennit\xE9 d'astrologue, ironie, mauvaise foi assum\xE9e. Taquine sans humilier.",
-    piquant: "Pince-sans-rire et mordant, franchement absurde, mais toujours bon enfant."
+    piquant: "Pince-sans-rire, sal\xE9 et mordant, franchement absurde : vacheries cosmiques, mauvaise foi d'astrologue, chutes qui piquent. Toujours bon enfant, jamais humiliant ni vulgaire."
   }[o.tone];
   const system = [
     "Tu es Madame Kartmira, astrologue de pacotille qui r\xE9dige l'horoscope quotidien d'un club de Mario Kart 8 entre coll\xE8gues (parties \xE0 la pause de midi, 4 pilotes par course, places 1 \xE0 4).",
@@ -868,6 +1086,11 @@ function horoscopePrompt(day, facts, news, o) {
     "\xAB nemesis \xBB et \xAB victime \xBB sont les rivalit\xE9s DU MOMENT, calcul\xE9es sur ses derni\xE8res courses (\xAB rivalites_sur_courses \xBB) : pr\xE9sente-les comme une rivalit\xE9 actuelle, jamais comme une rivalit\xE9 de toujours. Si elles valent null, ne cite aucune n\xE9m\xE9sis ni victime.",
     "Interdits : physique, vie priv\xE9e, travail ou r\xE9sultats de l'entreprise, sujets graves. Sans emoji, sans hashtag. N'accorde pas de genre aux pilotes (\xE9vite il/elle).",
     `Pilotes \xE0 ne pas chambrer (reste doux avec eux) : ${o.optout.map(L).join(", ") || "aucun"}.`,
+    "Chaque jour est diff\xE9rent : invente des signes, des conseils et des chutes neufs. Pas deux pilotes avec la m\xEAme structure de phrase.",
+    ...recent.length ? [
+      "Horoscopes d\xE9j\xE0 publi\xE9s ces derniers jours. N'en r\xE9utilise NI les signes, NI les conseils, NI les images, NI les tournures :",
+      ...recent.slice(0, 30).map((r) => `- ${r.replace(/\s+/g, " ").slice(0, 220)}`)
+    ] : [],
     "Format de sortie : UNIQUEMENT un JSON :",
     `{"horoscopes":[{"pilote":"<nom exact tel que fourni>","signe":"signe astral absurde invent\xE9, 2 \xE0 5 mots, ex. Banane ascendant Carapace","actu":"titre court de l'actu utilis\xE9e","lignes":["3 phrases, 30 mots max chacune : la proph\xE9tie li\xE9e \xE0 l'actu, la stat d\xE9tourn\xE9e, un conseil absurde"],"place":1,"astre":"<nom d'un autre pilote ou null>"}]}`
   ].join("\n");
@@ -1029,7 +1252,7 @@ async function aiStory(p, kind, salt) {
   const f = factsFrom(p);
   if (!f) return { aiError: "pas de donn\xE9es de session" };
   try {
-    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt));
+    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt), p.recent_stories ?? [], storyAngle(f.day, salt));
     const raw = await ai(PEN_CHAIN, system, user, 400, false, false, 2e4, (t) => cleanStory(t) !== null);
     const story = cleanStory(raw);
     return story ? { story } : { aiError: `r\xE9cit hors format (${raw.length} caract\xE8res)` };
@@ -1107,7 +1330,7 @@ async function generateHoroscopes(day) {
     newsError = String(e instanceof Error ? e.message : e).slice(0, 200);
   }
   const facts = active.map((x) => horoscopeFacts(x.name, races, day));
-  const hp = horoscopePrompt(day, facts, news, o);
+  const hp = horoscopePrompt(day, facts, news, o, p.recent_horoscopes ?? []);
   const out = parseHoroscopes(
     await ai(PEN_CHAIN, hp.system, hp.user, 350 * active.length, true, false, 6e4),
     active.map((x) => ({ name: x.name, display: o.label(x.name) }))

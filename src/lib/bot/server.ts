@@ -1,4 +1,5 @@
 import { cleanRaces, computeElo } from '../stats';
+import { seedOf } from '../takes';
 import { MAX_LEGS, RULE_KINDS, SimpleRule, TakeRule } from '../takes';
 import { RawRace } from '../types';
 import { LiveTake, sessionFacts, SessionFacts } from './facts';
@@ -18,6 +19,8 @@ export type Payload = {
   closures: string[];
   takes: (Omit<LiveTake, 'rule'> & { rule: TakeRule | null })[];
   recent_meta: ({ ids?: string[] } | null)[];
+  recent_stories?: string[];       // derniers récits IA envoyés (anti-redites)
+  recent_horoscopes?: string[];    // derniers horoscopes (anti-redites)
 };
 
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
@@ -61,7 +64,47 @@ export function composeMessage(kind: string, p: Payload, opts: { salt?: string; 
 
 // ------------------------------------------------------------------ plume IA (débrief)
 
-export function aiStoryPrompt(f: SessionFacts, o: BotOptions): { system: string; user: string } {
+/**
+ * Angles d'écriture : un par session, tiré au sort (jamais le même que la veille), pour casser la routine
+ * « X a dominé, pendant ce temps Y… ».
+ */
+export const STORY_ANGLES = [
+  "commentateur sportif télé en roue libre, qui s'emballe pour des broutilles",
+  'procès-verbal de gendarmerie, ton administratif glacial, constatations factuelles',
+  "documentaire animalier : le paddock observé comme une savane, prédateurs et proies",
+  'bulletin météo : anticyclone sur le leader, dépression sur la lanterne rouge',
+  'chronique boursière : cotes qui flambent, actions qui dévissent, conseils aux investisseurs',
+  'critique gastronomique : la session goûtée comme un menu, plats réussis et plats renvoyés en cuisine',
+  'compte rendu de réunion de service, langue de bois managériale, plan d\'action ridicule',
+  'polar noir : narrateur blasé, ville sous la pluie, coupable tout désigné',
+  'conte pour enfants qui tourne mal, morale cruelle à la fin',
+  'communiqué de presse de crise, excuses officielles au nom des perdants',
+  'avis client sur une plateforme de réservation, étoiles et réclamations',
+  'tragédie classique en prose : héros, chute, chœur antique qui commente',
+  'notice de montage suédoise : étapes numérotées implicites, pièces manquantes',
+  "fiche d'évaluation annuelle : points forts, axes d'amélioration, objectifs SMART absurdes",
+  'chronique judiciaire : le tribunal du paddock rend son verdict',
+  "guide touristique qui fait visiter le classement, du sommet jusqu'aux bas-fonds",
+];
+
+export function storyAngle(day: string, salt = ''): string {
+  const i = seedOf(`angle|${day}|${salt}`) % STORY_ANGLES.length;
+  const prev = seedOf(`angle|${prevDayKey(day)}|`) % STORY_ANGLES.length;
+  return STORY_ANGLES[i === prev ? (i + 1) % STORY_ANGLES.length : i];
+}
+
+const prevDayKey = (day: string) => {
+  const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Tournures que l'IA a usées jusqu'à la corde : interdites. */
+export const WORN_OUT = [
+  'transformer le circuit en propriété privée', 'pendant ce temps', 'leçon de', 'avec une insolence', 'érigeant',
+  'promenade de santé', 'récital', 'sans trembler', 'a régné', 'la régularité au rang de', 'modeste', 'remarquable',
+];
+
+export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] = [], angle = ''): { system: string; user: string } {
   const L = o.label;
   const facts = {
     courses: f.races, duree_minutes: f.minutes,
@@ -75,7 +118,7 @@ export function aiStoryPrompt(f: SessionFacts, o: BotOptions): { system: string;
   const tone = {
     sobre: 'Ton bienveillant et léger : humour doux, aucune moquerie nominative, félicite le vainqueur.',
     taquin: "Ton de chambrage entre collègues : ironie, fausse emphase, autodérision. Taquine le dernier sans jamais l'humilier.",
-    piquant: 'Ton piquant et pince-sans-rire, plus mordant, mais toujours bon enfant et sans méchanceté.',
+    piquant: "Ton piquant, salé et pince-sans-rire : vacheries élégantes, mauvaise foi assumée, chutes qui piquent. On chambre fort le dernier et on dégonfle l'ego du premier, mais toujours bon enfant, jamais humiliant ni vulgaire.",
   }[o.tone];
   const system = [
     "Tu écris le débrief Slack d'une session de Mario Kart jouée entre collègues à la pause de midi, dans une entreprise.",
@@ -85,6 +128,13 @@ export function aiStoryPrompt(f: SessionFacts, o: BotOptions): { system: string;
     "Règles : n'invente aucun chiffre ni aucun fait, utilise uniquement les données fournies. Ne mentionne ni le travail, ni les résultats de l'entreprise, ni le physique, ni la vie privée.",
     `Pilotes à ne jamais chambrer nommément : ${o.optout.map(L).join(', ') || 'aucun'}. N'accorde pas de genre aux pilotes (évite il/elle, préfère leur prénom).`,
     'Le classement détaillé et les Takes sont ajoutés automatiquement après ton texte : ne les recopie pas.',
+    ...(angle ? [`Angle imposé pour aujourd'hui : ${angle}. Tiens-le du début à la fin, sans l'annoncer.`] : []),
+    `Varie la structure : ne commence pas par le nom du vainqueur, et n'utilise aucune de ces tournures usées : ${WORN_OUT.join(', ')}.`,
+    ...(recent.length ? [
+      "Tes derniers débriefs (déjà publiés). N'en réutilise NI les images, NI les métaphores, NI les chutes, NI la façon de commencer :",
+      ...recent.slice(0, 8).map((r) => `- ${r.replace(/\s+/g, ' ').slice(0, 400)}`),
+    ] : []),
+    'Termine par une phrase complète, avec un point final.',
   ].join('\n');
   return { system, user: `Données de la session :\n${JSON.stringify(facts)}` };
 }
@@ -324,12 +374,12 @@ export function parseNews(raw: string): NewsItem[] {
 type HFacts = { name: string; [k: string]: unknown };
 
 /** Étape 2 : un horoscope loufoque par pilote, qui mélange ses vraies stats et une actu du jour. */
-export function horoscopePrompt(day: string, facts: HFacts[], news: NewsItem[], o: BotOptions): { system: string; user: string } {
+export function horoscopePrompt(day: string, facts: HFacts[], news: NewsItem[], o: BotOptions, recent: string[] = []): { system: string; user: string } {
   const L = o.label;
   const tone = {
     sobre: 'Humour absurde et bienveillant, aucune moquerie appuyée.',
     taquin: "Chambrage entre collègues : fausse solennité d'astrologue, ironie, mauvaise foi assumée. Taquine sans humilier.",
-    piquant: 'Pince-sans-rire et mordant, franchement absurde, mais toujours bon enfant.',
+    piquant: "Pince-sans-rire, salé et mordant, franchement absurde : vacheries cosmiques, mauvaise foi d'astrologue, chutes qui piquent. Toujours bon enfant, jamais humiliant ni vulgaire.",
   }[o.tone];
   const system = [
     "Tu es Madame Kartmira, astrologue de pacotille qui rédige l'horoscope quotidien d'un club de Mario Kart 8 entre collègues (parties à la pause de midi, 4 pilotes par course, places 1 à 4).",
@@ -342,6 +392,11 @@ export function horoscopePrompt(day: string, facts: HFacts[], news: NewsItem[], 
     "« nemesis » et « victime » sont les rivalités DU MOMENT, calculées sur ses dernières courses (« rivalites_sur_courses ») : présente-les comme une rivalité actuelle, jamais comme une rivalité de toujours. Si elles valent null, ne cite aucune némésis ni victime.",
     "Interdits : physique, vie privée, travail ou résultats de l'entreprise, sujets graves. Sans emoji, sans hashtag. N'accorde pas de genre aux pilotes (évite il/elle).",
     `Pilotes à ne pas chambrer (reste doux avec eux) : ${o.optout.map(L).join(', ') || 'aucun'}.`,
+    "Chaque jour est différent : invente des signes, des conseils et des chutes neufs. Pas deux pilotes avec la même structure de phrase.",
+    ...(recent.length ? [
+      "Horoscopes déjà publiés ces derniers jours. N'en réutilise NI les signes, NI les conseils, NI les images, NI les tournures :",
+      ...recent.slice(0, 30).map((r) => `- ${r.replace(/\s+/g, ' ').slice(0, 220)}`),
+    ] : []),
     'Format de sortie : UNIQUEMENT un JSON :',
     '{"horoscopes":[{"pilote":"<nom exact tel que fourni>","signe":"signe astral absurde inventé, 2 à 5 mots, ex. Banane ascendant Carapace","actu":"titre court de l\'actu utilisée","lignes":["3 phrases, 30 mots max chacune : la prophétie liée à l\'actu, la stat détournée, un conseil absurde"],"place":1,"astre":"<nom d\'un autre pilote ou null>"}]}',
   ].join('\n');
