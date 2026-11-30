@@ -3,7 +3,10 @@ import { Avatar, Empty, MockNotice, Panel, PlayerTag, Section } from '../compone
 import { Countdown } from './Paddock';
 import { nextDeadline } from '../lib/daily';
 import { dayKey, fmtDay, sessionState } from '../lib/stats';
-import { estimateProbability, pointsFor, resolveTake, RULE_KINDS, ruleLabel, TakeOutcome, TakeRule } from '../lib/takes';
+import { estimateProbability, pointsFor, resolveTake, RULE_KINDS, ruleLabel, SimpleRule, TakeOutcome, TakeRule } from '../lib/takes';
+
+/** Le mode démo garde le constructeur simple (règles à un seul pilote ou un duel). */
+const DEMO_KINDS = RULE_KINDS.filter((k) => ['duel', 'avg-better', 'avg-worse', 'wins-min', 'no-win', 'best-of-day', 'win-streak', 'volume'].includes(k.kind));
 import { mockTakeHistory, takeLeaderboard } from '../mock/takes';
 import { useStore } from '../store';
 import { isLive } from '../lib/data';
@@ -23,7 +26,7 @@ function defaultMode(lastDay: string, closed: boolean): Mode {
   return lastDay === today && closed ? 'revealed' : 'locked';
 }
 
-function makeRule(kind: TakeRule['kind'], p1: string, p2: string, x: number): TakeRule {
+function makeRule(kind: SimpleRule['kind'], p1: string, p2: string, x: number): TakeRule {
   switch (kind) {
     case 'duel': return { kind, a: p1, b: p2 === p1 ? '' : p2 };
     case 'avg-better': case 'avg-worse': return { kind, p: p1, x };
@@ -59,7 +62,7 @@ function TakesDemo() {
   const [lights, setLights] = useState(0);
 
   // ------ constructeur
-  const [kind, setKind] = useState<TakeRule['kind']>(mine?.rule.kind ?? 'duel');
+  const [kind, setKind] = useState<SimpleRule['kind']>(mine?.rule.kind && mine.rule.kind !== 'all' ? mine.rule.kind : 'duel');
   const [p1, setP1] = useState(me);
   const [p2, setP2] = useState(() => lineup.find((n) => n !== me) ?? activeNames[1]);
   const [x, setX] = useState(2.5);
@@ -69,7 +72,7 @@ function TakesDemo() {
   const valid = draftRule.kind !== 'duel' || (draftRule.a && draftRule.b);
   const shownRule = mine?.submitted ? mine.rule : draftRule;
   const prob = useMemo(() => valid ? estimateProbability(shownRule, lineup, elo.rating, avgRaces, 1500, 7) : 0.5, [JSON.stringify(shownRule), lineup, elo, avgRaces, valid]);
-  const pts = pointsFor(prob);
+  const pts = pointsFor(prob, shownRule);
   const editable = mode === 'open';
   const myOutcome: TakeOutcome | 'pending' = mode === 'revealed' && mine?.submitted ? resolveTake(mine.rule, lastRaces) : 'pending';
 
@@ -121,8 +124,8 @@ function TakesDemo() {
                   </label>
                   <div className="builder">
                     <label className="field"><span>Type</span>
-                      <select id="take-kind" value={kind} disabled={!editable} onChange={(e) => setKind(e.target.value as TakeRule['kind'])}>
-                        {RULE_KINDS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}
+                      <select id="take-kind" value={kind} disabled={!editable} onChange={(e) => setKind(e.target.value as SimpleRule['kind'])}>
+                        {DEMO_KINDS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}
                       </select>
                     </label>
                     {kind !== 'volume' && (

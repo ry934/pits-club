@@ -178,11 +178,12 @@ export function TakesLive() {
 }
 
 function TakeCard({ t, verdict, delay }: { t: Row; verdict: TakeVerdict; delay: number }) {
+  const { player } = useStore();
   return (
     <div className={`take-card flip ${verdict === 'manual' ? '' : verdict}`} style={{ animationDelay: `${delay}s` }}>
       <PlayerTag name={t.author} />
       <span className="take-text">« {t.text} »</span>
-      {t.rule && <span className="take-rule">{ruleLabel(t.rule)}</span>}
+      {t.rule && <span className="take-rule">{ruleLabel(t.rule, (n) => player(n).displayName ?? n)}</span>}
       <div className="take-foot">
         <span className="hint num">{t.probability != null ? `${Math.round(t.probability * 100)} % · ${t.points} pts` : 'arbitrage manuel'}</span>
         <span className={`outcome ${verdict === 'manual' ? 'pending' : verdict}`}>{VERDICT[verdict]}{verdict === 'won' && t.points ? ` +${t.points}` : ''}</span>
@@ -197,35 +198,57 @@ function MyTake({ mine, open, onSaved, lineup, avgRaces, closedReason, verdict, 
 }) {
   const [editing, setEditing] = useState(!mine);
   const [text, setText] = useState(mine?.text ?? '');
+  const { player } = useStore();
   const [busy, setBusy] = useState<'analyse' | 'save' | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  // Noms cités que l'IA n'a pas reconnus : l'auteur choisit le bon pilote, puis on relance l'analyse.
+  const [ask, setAsk] = useState<{ unknown: string[]; players: { name: string; display: string }[]; reason?: string } | null>(null);
+  const [hints, setHints] = useState<Record<string, string>>({});
+
+  type Parsed = { ok: boolean; rule?: TakeRule; label?: string; reason?: string; unknown?: string[]; players?: { name: string; display: string }[] };
 
   /**
-   * Un seul clic : l'IA traduit le Take en règle, puis il est enregistré dans tous les cas.
+   * Un seul clic : l'IA traduit le Take en règle, puis il est enregistré.
+   * Si un pilote cité n'est pas reconnu, on demande lequel c'est avant d'enregistrer.
    * Si l'IA ne sait pas le traduire (ou ne répond pas), il part en arbitrage manuel : rien n'est perdu.
    */
-  const submit = async () => {
+  const submit = async (h: Record<string, string> = hints, skipAsk = false) => {
     const t = text.trim();
     if (t.length < 3) { setMsg('Écris ton Take avant de valider.'); return; }
     setMsg(null); setBusy('analyse');
     let rule: TakeRule | null = null, label: string | null = null, reason: string | null = null;
     try {
-      const r = await callBot<{ ok: boolean; rule?: TakeRule; label?: string; reason?: string }>({ action: 'parse-take', text: t });
-      if (r.ok && r.rule) { rule = r.rule; label = r.label ?? ruleLabel(r.rule); } else reason = r.reason ?? null;
+      const r = await callBot<Parsed>({ action: 'parse-take', text: t, hints: h });
+      if (r.ok && r.rule) { rule = r.rule; label = r.label ?? ruleLabel(r.rule); }
+      else if (r.unknown?.length && r.players?.length && !skipAsk) {
+        setBusy(null);
+        setAsk({ unknown: r.unknown, players: r.players, reason: r.reason });
+        return;
+      } else reason = r.reason ?? null;
     } catch {
       reason = "l'analyse automatique n'a pas répondu";
     }
     setBusy('save');
     const p = rule ? estimateProbability(rule, lineup, ratings, avgRaces, 1500, 7) : null;
-    const { error } = await (await getSupabase())!.rpc('submit_take', {
+    const sb = (await getSupabase())!;
+    const { error } = await sb.rpc('submit_take', {
       p_text: t, p_rule: rule, p_label: label,
-      p_probability: p !== null ? Math.round(p * 1000) / 1000 : null, p_points: p !== null ? pointsFor(p) : null,
+      p_probability: p !== null ? Math.round(p * 1000) / 1000 : null, p_points: p !== null ? pointsFor(p, rule) : null,
     });
     setBusy(null);
     if (error) { setMsg(`Take non enregistré : ${error.message}`); return; }
+    // Le paddock apprend : le surnom choisi est retenu pour les prochains Takes.
+    if (rule) for (const [alias, name] of Object.entries(h)) await sb.rpc('learn_alias', { p_player: name, p_alias: alias }).then(() => {}, () => {});
+    setAsk(null); setHints({});
     onSaved(rule
-      ? { tone: 'ok', text: `Take enregistré et scellé. Règle retenue : ${label}.` }
+      ? { tone: 'ok', text: `Take enregistré et scellé. Règle retenue : ${label}${rule.kind === 'all' ? ' (double take : les deux doivent passer)' : ''}.` }
       : { tone: 'warn', text: `Take enregistré et scellé, en arbitrage manuel${reason ? ` (${reason.replace(/\.$/, '')})` : ''}. Un admin tranchera après la session ; tu peux aussi le reformuler avant la clôture.` });
+  };
+
+  const pick = (cited: string, name: string) => {
+    const h = { ...hints, [cited]: name };
+    setHints(h);
+    if (ask && ask.unknown.every((u) => h[u])) { setAsk(null); submit(h); }
   };
 
   const remove = async () => {
@@ -240,7 +263,7 @@ function MyTake({ mine, open, onSaved, lineup, avgRaces, closedReason, verdict, 
         {mine && !editing ? (
           <>
             <p className="take-text" style={{ margin: 0 }}>« {mine.text} »</p>
-            <span className="take-rule">{mine.rule ? ruleLabel(mine.rule) : 'Arbitrage manuel par un admin'}</span>
+            <span className="take-rule">{mine.rule ? ruleLabel(mine.rule, (n) => player(n).displayName ?? n) : 'Arbitrage manuel par un admin'}</span>
             {mine.probability != null && <span className="hint num">Probabilité estimée {Math.round(mine.probability * 100)} % · {mine.points} pts si honoré</span>}
             {open && (
               <div className="btn-row">
@@ -257,12 +280,26 @@ function MyTake({ mine, open, onSaved, lineup, avgRaces, closedReason, verdict, 
               <textarea id="take-text" rows={2} maxLength={280} value={text} placeholder="Ex. Je mets Paul dans le rétro ce midi" onChange={(e) => { setText(e.target.value); setMsg(null); }} />
             </label>
             <div className="btn-row">
-              <button className="btn btn-purple" disabled={text.trim().length < 3 || busy !== null} onClick={submit}>
+              <button className="btn btn-purple" disabled={text.trim().length < 3 || busy !== null || ask !== null} onClick={() => submit()}>
                 {busy === 'analyse' ? 'Analyse…' : busy === 'save' ? 'Enregistrement…' : mine ? 'Valider la modification' : 'Valider mon Take'}
               </button>
               {mine && <button className="btn btn-sm" onClick={() => setEditing(false)} disabled={busy !== null}>Annuler</button>}
             </div>
-            <span className="hint">Un clic suffit : ton Take est traduit en règle vérifiable puis enregistré. S'il ne peut pas être traduit, il est quand même enregistré et un admin tranchera.</span>
+            {ask && (
+              <div className="take-ask" role="group" aria-label="Préciser un pilote">
+                {ask.unknown.filter((u) => !hints[u]).map((u) => (
+                  <div key={u} className="stack" style={{ gap: 6 }}>
+                    <span className="label">Qui est « {u} » ?</span>
+                    <div className="chips">
+                      {ask.players.map((p) => <button key={p.name} type="button" className="chip" onClick={() => pick(u, p.name)}>{p.display}</button>)}
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-sm" onClick={() => { setAsk(null); submit(hints, true); }}>Personne de la liste : arbitrage manuel</button>
+              </div>
+            )}
+            <span className="hint">Un clic suffit : ton Take est traduit en règle vérifiable puis enregistré. Tu peux viser le classement (« Bap finit avant-dernier »), la moyenne (« Cam sub 2,20 »), les victoires ou un duel.</span>
+            <span className="hint"><b>Double take</b> : relie deux pronostics par « et » (« Roro devant Bap et Zay au-dessus de 2,5 »). Les deux doivent passer, la cote grimpe jusqu'à 200 pts.</span>
           </>
         )}
         {msg && <p className="form-msg" role="alert">{msg}</p>}

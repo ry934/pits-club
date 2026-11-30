@@ -1102,3 +1102,6 @@ tr.hit { animation: hit-shake 0.5s ease 2; background: rgba(255, 64, 87, 0.18) !
 .btn-flag::before { content: ''; width: 12px; height: 12px; flex: none;
   background: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0) 0 0 / 6px 6px; opacity: .85; }
 .form-msg.ok { color: var(--green, #3ddc97); }
+
+/* Takes : préciser un pilote cité */
+.take-ask { display: grid; gap: 12px; padding: 12px; border: 1px dashed color-mix(in srgb, var(--purple, #b388ff) 60%, transparent); border-radius: 10px; }

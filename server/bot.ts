@@ -15,7 +15,7 @@
  *   GEMINI_MODEL_PEN, GEMINI_MODEL_PARSE  (facultatif) pour changer de modèle sans toucher au code
  */
 import {
-  aiStoryPrompt, cleanStory, composeMessage, factsFrom, firstJson, horoscopePrompt, newsPrompt, optionsFrom, parseHoroscopes,
+  aiStoryPrompt, cleanStory, composeMessage, factsFrom, firstJson, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
   parseNews, Payload, takePrompt, validateRule,
 } from '../src/lib/bot/server';
 import { horoscopeFacts } from '../src/lib/daily';
@@ -53,41 +53,72 @@ async function currentUser(jwt: string): Promise<{ id: string } | null> {
  */
 const aiKey = () => env('GEMINI_API_KEY') || env('GOOGLE_API_KEY') || (env('ANTHROPIC_API_KEY').startsWith('AIza') ? env('ANTHROPIC_API_KEY') : '');
 
-/** Appel Gemini avec une nouvelle tentative sur saturation passagère (429/500/503), puis repli sur les modèles suivants. */
-async function ai(models: string | string[], system: string, user: string, maxTokens: number, asJson = false, search = false): Promise<string> {
+/**
+ * Appel Gemini borné dans le temps : chaque tentative a un délai maximum, et l'ensemble ne dépasse jamais `budgetMs`
+ * (au-delà, l'appelant prend le relais : bibliothèque de phrases ou arbitrage manuel). Repli sur les modèles suivants
+ * en cas de saturation, de délai dépassé ou de réponse tronquée.
+ */
+async function ai(models: string | string[], system: string, user: string, maxTokens: number, asJson = false, search = false,
+  budgetMs = 25000, check?: (text: string) => boolean): Promise<string> {
   const list = (Array.isArray(models) ? models : [models]).filter((m, i, a) => m && a.indexOf(m) === i);
-  let last: unknown;
+  const deadline = Date.now() + budgetMs;
+  let last: unknown = new Error('IA : délai dépassé');
   for (const model of list) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      try { return await aiOnce(model, system, user, maxTokens, asJson, search); }
-      catch (e) {
+      const left = deadline - Date.now();
+      if (left < 2500) throw last;
+      try {
+        const perTry = maxTokens > 800 ? 40000 : search ? 25000 : 15000;
+        const text = await aiOnce(model, system, user, maxTokens, asJson, search, Math.min(left, perTry));
+        if (check && !check(text)) throw new Error(`IA : réponse hors format (${model})`);
+        return text;
+      } catch (e) {
         last = e;
-        if (!/IA : (429|500|503)/.test(String(e))) break; // erreur non passagère : modèle suivant
-        if (attempt === 0) await new Promise((res) => setTimeout(res, 1200));
+        if (!/IA : (429|500|503|délai|tronquée|hors format)/.test(String(e))) break; // erreur durable : modèle suivant
+        if (/429|500|503/.test(String(e)) && attempt === 0) await new Promise((res) => setTimeout(res, 800));
+        else break;
       }
     }
   }
   throw last;
 }
 
-async function aiOnce(model: string, system: string, user: string, maxTokens: number, asJson: boolean, search = false): Promise<string> {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': aiKey(), 'content-type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: user }] }],
-      // Recherche Google (grounding) : l'IA lit l'actualité du jour. Incompatible avec la sortie JSON forcée.
-      ...(search ? { tools: [{ google_search: {} }] } : {}),
+async function aiOnce(model: string, system: string, user: string, maxTokens: number, asJson: boolean, search: boolean, timeoutMs: number, thinking = true): Promise<string> {
+  const body = {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    // Recherche Google (grounding) : l'IA lit l'actualité du jour. Incompatible avec la sortie JSON forcée.
+    ...(search ? { tools: [{ google_search: {} }] } : {}),
+    generationConfig: {
       // Marge large : sur les modèles qui « réfléchissent », le raisonnement consomme aussi ce budget.
-      generationConfig: { maxOutputTokens: Math.max(maxTokens * 4, 1024), ...(asJson && !search ? { responseMimeType: 'application/json' } : {}) },
-    }),
-  });
-  if (!r.ok) throw new Error(`IA : ${r.status} (${model}) ${(await r.text()).replace(/\s+/g, ' ').slice(0, 200)}`);
+      maxOutputTokens: Math.max(maxTokens * 6, 2048),
+      // Réflexion au minimum : réponses plus rapides, et plus de texte coupé faute de budget.
+      ...(thinking ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+      ...(asJson && !search ? { responseMimeType: 'application/json' } : {}),
+    },
+  };
+  let r: Response;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': aiKey(), 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    throw new Error(`IA : délai dépassé (${model}, ${Math.round(timeoutMs / 1000)} s)`);
+  }
+  if (!r.ok) {
+    const err = (await r.text()).replace(/\s+/g, ' ').slice(0, 200);
+    // Modèle sans réglage de réflexion : on réessaie sans.
+    if (r.status === 400 && thinking && /thinking/i.test(err)) return aiOnce(model, system, user, maxTokens, asJson, search, timeoutMs, false);
+    throw new Error(`IA : ${r.status} (${model}) ${err}`);
+  }
   const data = await r.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[] };
   const c = data.candidates?.[0];
   const text = (c?.content?.parts ?? []).filter((x) => !x.thought && x.text).map((x) => x.text).join('').trim();
   if (!text) throw new Error(`IA : réponse vide (${c?.finishReason ?? 'aucun candidat'})`);
+  if (c?.finishReason && c.finishReason !== 'STOP') throw new Error(`IA : réponse tronquée (${model}, ${c.finishReason})`);
   return text;
 }
 
@@ -112,7 +143,8 @@ async function aiStory(p: Payload, kind: string, salt?: string): Promise<{ story
   if (!f) return { aiError: 'pas de données de session' };
   try {
     const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt));
-    const raw = await ai(PEN_CHAIN, system, user, 400);
+    // 20 s maximum pour la plume : au-delà, la bibliothèque prend le relais et le débrief part quand même.
+    const raw = await ai(PEN_CHAIN, system, user, 400, false, false, 20000, (t) => cleanStory(t) !== null);
     const story = cleanStory(raw);
     return story ? { story } : { aiError: `récit hors format (${raw.length} caractères)` };
   } catch (e) {
@@ -132,6 +164,8 @@ async function processLog(logId: number): Promise<{ ok: boolean; body?: string; 
   const secret = env('BOT_SECRET');
   const p = await rpc<Payload>('bot_payload', { secret, p_log: logId });
   if (!p.log) return { ok: false, error: 'entrée inconnue' };
+  // Relance automatique : une entrée déjà traitée n'est jamais renvoyée (pas de doublon sur Slack).
+  if ((p.log as { status?: string }).status && (p.log as { status?: string }).status !== 'pending') return { ok: true, error: 'déjà traité' };
   try {
     const m = await build(p, p.log.kind);
     if ('error' in m) {
@@ -195,13 +229,13 @@ async function generateHoroscopes(day: string) {
   let newsError: string | null = null;
   try {
     const np = newsPrompt(day);
-    news = parseNews(await ai(PEN_CHAIN, np.system, np.user, 900, true, true));
+    news = parseNews(await ai(PEN_CHAIN, np.system, np.user, 900, true, true, 45000));
   } catch (e) { newsError = String(e instanceof Error ? e.message : e).slice(0, 200); }
 
   // 2) Les horoscopes, tous pilotes en une fois (actus réparties, pas de doublon).
   const facts = active.map((x) => horoscopeFacts(x.name, races, day));
   const hp = horoscopePrompt(day, facts, news, o);
-  const out = parseHoroscopes(await ai(PEN_CHAIN, hp.system, hp.user, 350 * active.length, true),
+  const out = parseHoroscopes(await ai(PEN_CHAIN, hp.system, hp.user, 350 * active.length, true, false, 60000),
     active.map((x) => ({ name: x.name, display: o.label(x.name) })));
   const names = Object.keys(out);
   if (!names.length) throw new Error('horoscopes hors format');
@@ -235,20 +269,36 @@ export async function POST(req: Request): Promise<Response> {
     if (text.length < 3) return json({ ok: false, reason: 'Ton Take est vide.' });
     if (!aiKey()) return json({ ok: false, unavailable: true, reason: "L'IA n'est pas encore branchée : ton Take sera arbitré à la main." });
     const sbHeaders = { apikey: SB_KEY(), Authorization: `Bearer ${jwt}` };
+    // Tous les pilotes visibles, anciens compris : un pilote qui revient doit être reconnu.
     const [meRes, plRes] = await Promise.all([
       fetch(`${SB_URL()}/rest/v1/players?select=name&user_id=eq.${user.id}`, { headers: sbHeaders }),
-      fetch(`${SB_URL()}/rest/v1/players?select=name,display_name,active,aliases&name=neq.Other&active=eq.true`, { headers: sbHeaders }),
+      fetch(`${SB_URL()}/rest/v1/players?select=name,display_name,active,aliases&name=neq.Other&hidden=eq.false&order=active.desc,name`, { headers: sbHeaders }),
     ]);
     const me = ((await meRes.json()) as { name: string }[])[0]?.name;
     if (!me) return json({ ok: false, reason: 'Seuls les pilotes peuvent poster un Take.' });
     const players = ((await plRes.json()) as { name: string; display_name: string | null; active: boolean; aliases?: string[] | null }[]);
     const list = players.map((p) => ({ name: p.name, display: p.display_name || p.name, aliases: p.aliases ?? [] }));
-    const aliasMap = Object.fromEntries(list.map((p) => [p.name, [p.display, ...p.aliases]]));
+    const names = list.map((p) => p.name);
+    // Précisions de l'auteur : « nom cité » → pilote choisi dans la liste.
+    const hints: Record<string, string> = {};
+    if (body.hints && typeof body.hints === 'object') {
+      for (const [k, v] of Object.entries(body.hints as Record<string, unknown>)) if (typeof v === 'string' && names.includes(v) && k.trim()) hints[k.trim().slice(0, 40)] = v;
+    }
+    const aliasMap = Object.fromEntries(list.map((p) => [p.name, [p.display, ...p.aliases, ...Object.keys(hints).filter((k) => hints[k] === p.name)]]));
+    const pickable = list.map((p) => ({ name: p.name, display: p.display }));
     try {
-      const { system, user: u } = takePrompt(text, me, list);
-      const out = firstJson(await ai(PARSE_CHAIN, system, u, 300, true)) as { ok?: boolean; rule?: unknown; label?: string; reason?: string } | null;
-      if (!out?.ok) return json({ ok: false, reason: out?.reason ?? 'Take impossible à vérifier automatiquement. Essaie une formulation plus précise.' });
-      const rule = validateRule(out.rule, list.map((p) => p.name), aliasMap);
+      const { system, user: u } = takePrompt(text, me, list, hints);
+      const out = firstJson(await ai(PARSE_CHAIN, system, u, 300, true, false, 20000, (t) => firstJson(t) !== null)) as
+        { ok?: boolean; rule?: unknown; label?: string; reason?: string; unknown?: unknown } | null;
+      const cited = (Array.isArray(out?.unknown) ? out!.unknown : []).filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim().slice(0, 40));
+      if (!out?.ok) {
+        const unknown = cited.filter((c) => !matchPlayer(c, names, aliasMap));
+        if (unknown.length) return json({ ok: false, unknown, players: pickable, reason: out?.reason ?? `Je ne reconnais pas ${unknown.map((x) => `« ${x} »`).join(', ')} : dis-moi de quel pilote il s'agit.` });
+        return json({ ok: false, reason: out?.reason ?? 'Take impossible à vérifier automatiquement. Essaie une formulation plus précise.' });
+      }
+      const unknown: string[] = [];
+      const rule = validateRule(out.rule, names, aliasMap, unknown);
+      if (!rule && unknown.length) return json({ ok: false, unknown, players: pickable, reason: `Je ne reconnais pas ${unknown.map((x) => `« ${x} »`).join(', ')} : dis-moi de quel pilote il s'agit.` });
       if (!rule) return json({ ok: false, reason: 'Take impossible à vérifier automatiquement. Essaie une formulation plus précise.' });
       const show = (n: string) => list.find((p) => p.name === n)?.display ?? n;
       return json({ ok: true, rule, label: ruleLabel(rule, show) });

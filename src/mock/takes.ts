@@ -46,6 +46,7 @@ function phrase(rule: TakeRule, r: () => number): string {
     case 'best-of-day': return `${rule.p} termine meilleur du jour.`;
     case 'win-streak': return `${rule.p} enchaîne ${rule.n} victoires d'affilée.`;
     case 'volume': return `On dépasse les ${rule.n} courses aujourd'hui.`;
+    default: return `${ruleLabel(rule)}.`;
   }
 }
 
@@ -86,7 +87,7 @@ export function mockTakeHistory(byDay: Map<string, Race[]>, elo: EloResult, nDay
       }
       out.push({
         id: `${day}-${author}`, day, author, text: phrase(rule, r), rule, label: ruleLabel(rule),
-        probability, points: pointsFor(probability), outcome: resolveTake(rule, rs),
+        probability, points: pointsFor(probability, rule), outcome: resolveTake(rule, rs),
       });
     }
   }
