@@ -15,13 +15,14 @@
  *   GEMINI_MODEL_PEN, GEMINI_MODEL_PARSE  (facultatif) pour changer de modèle sans toucher au code
  */
 import {
-  aiStoryPrompt, cleanStory, storyAngle, composeMessage, factsFrom, firstJson, fixRatioDirection, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
+  aiStoryPrompt, cleanStory, humorRegister, monthFactsFrom, storyAngle, composeMessage, factsFrom, firstJson, fixRatioDirection, horoscopePrompt, matchPlayer, newsPrompt, optionsFrom, parseHoroscopes,
   parseNews, Payload, takePrompt, validateRule,
 } from '../src/lib/bot/server';
 import { horoscopeFacts } from '../src/lib/daily';
+import { aiMonthPrompt } from '../src/lib/bot/monthly';
 import { cleanRaces } from '../src/lib/stats';
 import type { RawRace } from '../src/lib/types';
-import { ruleLabel } from '../src/lib/takes';
+import { ruleLabel, seedOf } from '../src/lib/takes';
 import type { SlackMessage } from '../src/lib/bot/messages';
 
 declare const process: { env: Record<string, string | undefined> };
@@ -137,12 +138,25 @@ async function postSlack(m: SlackMessage): Promise<void> {
 
 /** Récit IA si activé et disponible ; sinon story vide (la bibliothèque prend le relais) et la raison dans aiError. */
 async function aiStory(p: Payload, kind: string, salt?: string): Promise<{ story?: string; aiError?: string }> {
-  if (kind !== 'debrief' || p.settings.ai_pen !== true) return {};
+  if ((kind !== 'debrief' && kind !== 'monthly') || p.settings.ai_pen !== true) return {};
   if (!aiKey()) return { aiError: 'clé absente' };
+  if (kind === 'monthly') {
+    const mf = monthFactsFrom(p);
+    if (!mf) return { aiError: 'pas de données du mois' };
+    try {
+      const { system, user } = aiMonthPrompt(mf, optionsFrom(p, salt), p.recent_stories ?? [], humorRegister(mf.month, salt));
+      const raw = await ai(PEN_CHAIN, system, user, 500, false, false, 25000, (t) => cleanStory(t) !== null);
+      const story = cleanStory(raw);
+      return story ? { story } : { aiError: `récit hors format (${raw.length} caractères)` };
+    } catch (e) {
+      return { aiError: String(e instanceof Error ? e.message : e).slice(0, 200) };
+    }
+  }
   const f = factsFrom(p);
   if (!f) return { aiError: 'pas de données de session' };
   try {
-    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt), p.recent_stories ?? [], storyAngle(f.day, salt));
+    const { system, user } = aiStoryPrompt(f, optionsFrom(p, salt), p.recent_stories ?? [],
+      seedOf(`angle-on|${f.day}|${salt ?? ''}`) % 3 === 0 ? '' : storyAngle(f.day, salt), humorRegister(f.day, salt));
     // 20 s maximum pour la plume : au-delà, la bibliothèque prend le relais et le débrief part quand même.
     const raw = await ai(PEN_CHAIN, system, user, 400, false, false, 20000, (t) => cleanStory(t) !== null);
     const story = cleanStory(raw);

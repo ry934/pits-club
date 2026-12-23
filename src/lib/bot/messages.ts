@@ -1,6 +1,7 @@
 import { fmtAvg, fmtDuration, fmtTime } from '../stats';
 import { seedOf } from '../takes';
 import { SessionFacts, TakeVerdict } from './facts';
+import { Capsule } from './history';
 
 /**
  * Bibliothèque de phrases du bot Slack. Chaque message est assemblé à partir de plusieurs « passages »
@@ -22,7 +23,7 @@ export type BotOptions = {
 
 export type SlackMessage = { text: string; blocks: unknown[]; meta: { kind: string; ids: string[]; pen: 'library' | 'ai'; ai_error?: string } };
 
-type Ctx = SessionFacts & { o: BotOptions; L: (n: string) => string; roastable: (n: string) => boolean };
+type Ctx = SessionFacts & { o: BotOptions; L: (n: string) => string; roastable: (n: string) => boolean; underdog: (n: string) => boolean };
 type Variant = { id: string; tones?: BotTone[]; t: (c: Ctx) => string | null };
 
 const TAQ: BotTone[] = ['taquin', 'piquant'];
@@ -290,6 +291,101 @@ const CLOSE: Variant[] = [
   { id: 'c-20', t: () => `Les stats attendent au paddock. Elles ne mentent pas, elles, contrairement à certains.` },
 ];
 
+
+// ------------------------------------------------------------------ retour après une pause
+
+const RETOUR: Variant[] = [
+  { id: 'rt-1', tones: TAQ, t: (c) => `${pl(c.history!.daysOff!, 'jour')} sans session. On a cru à une épidémie, à une panne de Wii U ou à une soudaine envie de travailler. Fausse alerte : les revoilà.` },
+  { id: 'rt-2', t: (c) => `Retour au paddock après ${pl(c.history!.daysOff!, 'jour')} d'abstinence. Les réflexes, eux, n'ont visiblement pas tous été prévenus.` },
+  { id: 'rt-3', tones: ['piquant'], t: (c) => `Quelqu'un joue encore ici ? ${pl(c.history!.daysOff!, 'jour')} de silence radio, puis une session. Le kart, c'est comme les bonnes résolutions : on y revient toujours.` },
+  { id: 'rt-4', tones: TAQ, t: (c) => `Après ${pl(c.history!.daysOff!, 'jour')} de pause, le paddock rouvre ses portes. Certains ont manifestement passé ce temps à oublier comment on prend un virage.` },
+  { id: 'rt-5', tones: ['piquant'], t: (c) => `${pl(c.history!.daysOff!, 'jour')} sans kart. On commençait à envisager une cellule de crise et un numéro vert.` },
+  { id: 'rt-6', t: (c) => `La console a repris du service après ${pl(c.history!.daysOff!, 'jour')} de vacances forcées. Elle n'en demandait pas tant.` },
+  { id: 'rt-sob', tones: ['sobre'], t: (c) => `Première session depuis ${pl(c.history!.daysOff!, 'jour')}. Content de vous revoir sur la piste.` },
+];
+
+// ------------------------------------------------------------------ mémoire du paddock (historique)
+
+const LEAD: Record<Capsule['kind'] | 'any', string[]> = {
+  any: ['Mémoire du paddock :', 'Archives :', 'Le saviez-vous ?', 'Pour la petite histoire :', 'Note des statisticiens :'],
+  anniversaire: ['Capsule temporelle :', 'Souvenir, souvenir :', 'Les archives ne pardonnent pas :', 'Flash-back :'],
+  habitude: ['Constance admirable :', 'Rien de nouveau sous le soleil :', 'La routine a du bon :'],
+  exploit: ['Événement rare :', 'À marquer d\'une pierre blanche :', 'On note la date :'],
+  rechute: ['Petit coup de mou :', 'Avis de turbulences :'],
+  ecart: ['Hors normes :', 'Écart de conduite :'],
+  mois: ['Tendance de fond :', 'Bulletin mensuel :'],
+  classement: ['Côté classement :', 'Au général :', 'Jeu des chaises musicales :'],
+  rivalite: ['Rivalité :', 'Coup de théâtre dans la rivalité :'],
+  retour: ['Retour aux affaires :'],
+  outsider: ['Bonne nouvelle :', 'Progrès notable :'],
+};
+
+const KICK: Partial<Record<Capsule['kind'], string[]>> = {
+  habitude: ['On appelle ça une ligne éditoriale.', 'À ce stade, c\'est une marque de fabrique.', 'Les habitudes ont la vie dure.'],
+  exploit: ['Le paddock applaudit, un peu surpris.', 'On encadre la feuille de match.', 'Personne n\'avait parié là-dessus.'],
+  rechute: ['Ça arrive aux meilleurs. Et aux autres.', 'On mettra ça sur le compte de la digestion.'],
+  anniversaire: ['Le temps passe, les rancunes restent.', 'Certaines choses ne changent pas, d\'autres si.', 'Joyeux anniversaire, ou pas.'],
+  rivalite: ['La roue tourne, parfois.', 'Il était temps.'],
+  outsider: ['Ça a l\'air de rien, mais c\'est un début.', 'Petit pas pour le kart, grand pas pour l\'estime de soi.'],
+};
+
+/** Une ou deux capsules d'historique, avec une entrée en matière et parfois une chute. */
+function historyLines(c: Ctx, used: string[], max = 2): string[] {
+  const caps = (c.history?.capsules ?? []).filter((x) => x.kind !== 'retour' && x.kind !== 'outsider' && x.who.every((n) => c.roastable(n) || x.kind === 'exploit' || x.kind === 'outsider' || x.kind === 'classement'));
+  if (!caps.length) return [];
+  const fresh = caps.filter((x) => !c.o.recent.includes(`cap:${x.id}`));
+  const pool = fresh.length ? fresh : caps;
+  // une capsule de classement (les pilotes y tiennent) + la meilleure des autres
+  const rank = pool.find((x) => x.kind === 'classement');
+  const other = pool.find((x) => x.kind !== 'classement');
+  const chosen = [other, rank].filter(Boolean).slice(0, max) as Capsule[];
+  const taken = new Set<string>();
+  return chosen.map((x, i) => {
+    used.push(`cap:${x.id}`);
+    const leads = [...(LEAD[x.kind] ?? []), ...LEAD.any].filter((l) => !taken.has(l));
+    const lead = leads[seedOf(`${c.day}|lead|${x.id}|${c.o.salt ?? ''}`) % leads.length];
+    taken.add(lead);
+    const body = x.text(c.L);
+    const text = lead.endsWith(':') && /^(Au|Il|Pour|Première|Meilleur)\b/.test(body) ? body[0].toLowerCase() + body.slice(1) : body;
+    const kicks = c.o.tone === 'sobre' ? [] : KICK[x.kind] ?? [];
+    const kick = kicks.length && seedOf(`${c.day}|kick|${i}`) % 2 === 0 ? ` ${kicks[seedOf(`${c.day}|kick|${x.id}`) % kicks.length]}` : '';
+    return `${lead} ${text}${kick}`;
+  });
+}
+
+// ------------------------------------------------------------------ encouragements (habitués de la dernière place)
+
+const FLOP_SOFT: Variant[] = [
+  { id: 'fs-1', t: (c) => `${c.L(c.flop.name)} ferme encore la marche (${fmtAvg(c.flop.avg)}), mais avec une constance qui force le respect. Le jour où ça bascule, on veut être là.` },
+  { id: 'fs-2', tones: TAQ, t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) garde la dernière place au chaud pour les autres. Un sens du sacrifice rare dans ce paddock d'égoïstes.` },
+  { id: 'fs-3', tones: TAQ, t: (c) => `Dernière place pour ${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}). On ne lâche rien : statistiquement, une victoire finira bien par tomber. Statistiquement.` },
+  { id: 'fs-4', t: (c) => `${c.L(c.flop.name)} termine en bas du tableau (${fmtAvg(c.flop.avg)}), mais revient tous les midis. Le vrai courage est là, pas dans les carapaces bleues.` },
+  { id: 'fs-5', tones: TAQ, t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) est en pleine construction. Les fondations sont solides, les murs arrivent bientôt. Peut-être.` },
+  { id: 'fs-6', tones: ['piquant'], t: (c) => `${c.L(c.flop.name)} reste en dernière position (${fmtAvg(c.flop.avg)}). Mais à force de voir tout le monde de dos, ${c.L(c.flop.name)} connaît leurs points faibles mieux que personne. Ça viendra.` },
+  { id: 'fs-7', t: (c) => c.flop.places[1] + c.flop.places[0] > 0 ? `${c.L(c.flop.name)} finit en dernière position au général (${fmtAvg(c.flop.avg)}), mais avec ${pl(c.flop.places[0] + c.flop.places[1], 'course')} dans le top 2. Les éclairs de génie sont là, il ne manque que l'orage.` : null },
+  { id: 'fs-8', tones: TAQ, t: (c) => `${c.L(c.flop.name)} (${fmtAvg(c.flop.avg)}) : encore la dernière place, mais le paddock a remarqué les progrès. Enfin, il a remarqué qu'il y avait des efforts.` },
+];
+
+const UNDERDOG_UP: Variant[] = [
+  { id: 'ud-win-1', t: (c) => { const n = c.table.find((s) => c.underdog(s.name) && s.wins > 0); return n ? `Arrêtez tout : ${c.L(n.name)} a gagné ${n.wins > 1 ? `${n.wins} courses` : 'une course'}. Oui, vraiment. On a vérifié deux fois. Bravo, et que ça devienne une habitude.` : null; } },
+  { id: 'ud-win-2', tones: TAQ, t: (c) => { const n = c.table.find((s) => c.underdog(s.name) && s.wins > 0); return n ? `Moment historique : ${c.L(n.name)} remporte ${n.wins > 1 ? `${n.wins} courses` : 'une course'}. Le reste du paddock est prié de ne pas en faire une crise d'ego.` : null; } },
+  { id: 'ud-win-3', tones: ['piquant'], t: (c) => { const n = c.table.find((s) => c.underdog(s.name) && s.wins > 0); return n ? `${c.L(n.name)} a gagné ${n.wins > 1 ? `${n.wins} courses` : 'une course'}. Les adversaires concernés sont attendus au bureau des réclamations, avec leurs excuses.` : null; } },
+  { id: 'ud-up-1', t: (c) => { const n = c.table.find((s, i) => c.underdog(s.name) && i < c.table.length - 1); return n ? `Mention spéciale pour ${c.L(n.name)}, qui laisse la dernière place à quelqu'un d'autre aujourd'hui. Le changement, c'est maintenant.` : null; } },
+  { id: 'ud-up-2', tones: TAQ, t: (c) => { const n = c.table.find((s, i) => c.underdog(s.name) && i < c.table.length - 1); return n ? `${c.L(n.name)} n'est pas en dernière position aujourd'hui. Ça mérite une ligne dans le débrief, et peut-être un gâteau.` : null; } },
+];
+
+// ------------------------------------------------------------------ badges du jour
+
+const RARITY_ICON: Record<string, string> = { legendary: '🏆', epic: '💎', rare: '🥇', uncommon: '🎖️', common: '🏅' };
+
+function badgesBlock(c: Ctx): string | null {
+  const b = c.history?.badges ?? [];
+  if (!b.length) return null;
+  const rows = b.slice(0, 8).map((x) => `${RARITY_ICON[x.rarity] ?? '🏅'} *${x.name}* · ${c.L(x.player)}${x.count > 1 ? ` ×${x.count}` : ''}`);
+  const more = b.length > 8 ? `\n_+ ${b.length - 8} autres au paddock_` : '';
+  return `*Badges débloqués*\n${rows.join('\n')}${more}`;
+}
+
 // ------------------------------------------------------------------ tirage
 
 function pick(list: Variant[], c: Ctx, slot: string, used: string[]): string | null {
@@ -303,7 +399,8 @@ function pick(list: Variant[], c: Ctx, slot: string, used: string[]): string | n
 }
 
 function ctxOf(f: SessionFacts, o: BotOptions): Ctx {
-  return { ...f, o, L: o.label, roastable: (n) => o.tone !== 'sobre' && !o.optout.includes(n) };
+  const under = f.history?.underdogs ?? [];
+  return { ...f, o, L: o.label, roastable: (n) => o.tone !== 'sobre' && !o.optout.includes(n), underdog: (n) => under.includes(n) };
 }
 
 const VERDICT_LABEL: Record<TakeVerdict, string> = { won: 'honoré', lost: 'raté', void: 'annulé', manual: 'à arbitrer' };
@@ -343,12 +440,21 @@ const section = (text: string) => ({ type: 'section', text: { type: 'mrkdwn', te
 /** Le récit (ouverture, vainqueur, lanterne rouge, fait marquant) : remplaçable par la plume IA. */
 export function debriefStory(f: SessionFacts, o: BotOptions, used: string[] = []): string {
   const c = ctxOf(f, o);
-  const open = o.tone === 'sobre'
-    ? pick(OPEN.sobre, c, 'open', used)
-    : pick([...OPEN[f.scenario], ...(OPEN[f.scenario].length ? [] : OPEN.any)], c, 'open', used) ?? pick(OPEN.any, c, 'open', used);
+  const back = (f.history?.workdaysOff ?? 0) >= 2 && f.history?.daysOff;
+  const open = back
+    ? pick(RETOUR, c, 'open', used)
+    : o.tone === 'sobre'
+      ? pick(OPEN.sobre, c, 'open', used)
+      : pick([...OPEN[f.scenario], ...(OPEN[f.scenario].length ? [] : OPEN.any)], c, 'open', used) ?? pick(OPEN.any, c, 'open', used);
   const parts = [open, pick(MVP, c, 'mvp', used)];
-  if (c.roastable(f.flop.name) && f.flop.name !== f.mvp.name && f.table.length >= 3) parts.push(pick(FLOP, c, 'flop', used));
-  parts.push(pick(HIGHLIGHT, c, 'hl', used));
+  // Habitué de la dernière place : on encourage (avec une pointe de sarcasme) au lieu d'enfoncer
+  const soft = c.underdog(f.flop.name);
+  if (f.flop.name !== f.mvp.name && f.table.length >= 3 && (soft || c.roastable(f.flop.name))) parts.push(pick(soft && o.tone !== 'sobre' ? FLOP_SOFT : FLOP, c, 'flop', used));
+  parts.push(pick(UNDERDOG_UP, c, 'underdog', used));
+  const hist = historyLines(c, used);
+  // Le fait marquant du jour laisse parfois la place à l'historique, pour varier
+  if (!hist.length || seedOf(`${f.day}|hl-or-hist|${o.salt ?? ''}`) % 3 === 0) parts.push(pick(HIGHLIGHT, c, 'hl', used));
+  parts.push(...hist);
   return parts.filter(Boolean).join(' ');
 }
 
@@ -359,10 +465,12 @@ export function buildDebrief(f: SessionFacts, o: BotOptions, story?: string): Sl
   const takes = takesBlock(c, used);
   const close = pick(CLOSE, c, 'close', used);
   const url = `${o.appUrl}/#/stats/session/${f.day}`;
-  const text = [narrative, recap(c), takes, `${close} ${url}`].filter(Boolean).join('\n\n');
+  const badges = badgesBlock(c);
+  const text = [narrative, recap(c), badges, takes, `${close} ${url}`].filter(Boolean).join('\n\n');
   const blocks = [
     section(narrative),
     section(recap(c)),
+    ...(badges ? [section(badges)] : []),
     ...(takes ? [section(takes)] : []),
     section(close ?? ''),
     ...linkBlocks(url, 'Voir les stats de la session', 'Pits Club · débrief automatique'),

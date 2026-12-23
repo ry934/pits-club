@@ -1,6 +1,7 @@
 import { EloResult, ratingAt, standings, Standing } from '../stats';
 import { resolveTake, TakeOutcome, TakeRule } from '../takes';
 import { Race, SETTINGS } from '../types';
+import { historyFacts, HistoryFacts } from './history';
 
 /**
  * Les faits d'une session, calculés une fois et partagés par la bibliothèque de phrases et par la plume IA.
@@ -39,9 +40,10 @@ export type SessionFacts = {
   winless: string[];                          // au moins 5 courses, zéro victoire
   takes: { take: LiveTake; verdict: TakeVerdict }[];
   scenario: 'domination' | 'serre' | 'spirale' | 'marathon' | 'courte' | 'standard';
+  history?: HistoryFacts;                     // mémoire du paddock (débrief Slack uniquement : calcul plus lourd)
 };
 
-export function sessionFacts(day: string, all: Race[], elo: EloResult, takes: LiveTake[] = []): SessionFacts | null {
+export function sessionFacts(day: string, all: Race[], elo: EloResult, takes: LiveTake[] = [], withHistory = false): SessionFacts | null {
   const races = all.filter((r) => r.day === day);
   if (!races.length) return null;
   const st = standings(races).map((s) => ({ ...s, lasts: s.places[3] }));
@@ -94,5 +96,6 @@ export function sessionFacts(day: string, all: Race[], elo: EloResult, takes: Li
     perfect, winless,
     takes: takes.map((t) => ({ take: t, verdict: takeVerdict(t, races) })),
     scenario,
+    ...(withHistory ? { history: historyFacts(day, all, elo) } : {}),
   };
 }

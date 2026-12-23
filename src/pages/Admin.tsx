@@ -3,6 +3,7 @@ import { useAuth } from '../auth';
 import { Panel, PlayerTag } from '../components/ui';
 import { LiveTake, sessionFacts, takeVerdict, TakeVerdict } from '../lib/bot/facts';
 import { buildDebrief, buildExtra, buildReminder, buildTest, BotOptions, SlackMessage } from '../lib/bot/messages';
+import { buildMonthly, monthFacts } from '../lib/bot/monthly';
 import { callBot, AppSettings, DEFAULT_SETTINGS, fmtHour, useSettings } from '../lib/settings';
 import { dayKey, fmtDay, fmtShort } from '../lib/stats';
 import { getSupabase } from '../lib/supabase';
@@ -18,7 +19,7 @@ type LogRow = { id: number; kind: string; day: string; status: string; body: str
 type AdminTake = LiveTake & { day: string };
 type Status = { slack: boolean; ai: boolean; aiError?: string | null; secret: boolean } | null;
 
-const KIND_LABEL: Record<string, string> = { debrief: 'Débrief', extra: 'Prolongations', reminder: 'Rappel Takes', test: 'Test' };
+const KIND_LABEL: Record<string, string> = { debrief: 'Débrief', extra: 'Prolongations', reminder: 'Rappel Takes', test: 'Test', monthly: 'Débrief du mois' };
 const STATUS_LABEL: Record<string, string> = { sent: 'Envoyé', failed: 'Échec', skipped: 'Non envoyé', pending: 'En cours' };
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const TONES: { k: AppSettings['bot_tone']; label: string; desc: string }[] = [
@@ -140,6 +141,7 @@ export function Admin() {
         <Panel hud="yellow" title="Débrief de fin de session">
           <div className="stack">
             <Toggle on={local.debrief_enabled} onChange={(v) => set('debrief_enabled', v)} label="Débrief sur Slack à la clôture" desc="Envoyé dès qu'un pilote clique « Clôturer la session » (Paddock, mode direct ou Stats › Session). Plus d'envoi automatique." />
+            <Toggle on={local.monthly_enabled} onChange={(v) => set('monthly_enabled', v)} label="Débrief du mois" desc="Envoyé le dernier jour ouvré du mois à 17 h : classement mensuel, progressions, records, badges et Takes du mois." />
             <Toggle on={local.debrief_takes} onChange={(v) => set('debrief_takes', v)} label="Inclure les Takes" desc="Honorés et ratés, avec la phrase de chaque pilote." />
             <Toggle on={local.ai_pen} onChange={(v) => set('ai_pen', v)} disabled={status !== null && !status.ai} label="Plume IA" desc={status && !status.ai ? 'Disponible quand la clé Gemini (GEMINI_API_KEY) répond dans Vercel.' : 'Un récit inédit à chaque session ; la bibliothèque reprend la main en cas de souci.'} />
           </div>
@@ -221,7 +223,7 @@ function Composer({ settings, logs, onSent }: { settings: AppSettings; logs: Log
   const { dayList, races, elo, player } = useStore();
   const today = dayKey(new Date());
   const days = useMemo(() => [...new Set([today, ...[...dayList].reverse().slice(0, 15)])], [dayList, today]);
-  const [kind, setKind] = useState<'debrief' | 'extra' | 'reminder' | 'test'>('debrief');
+  const [kind, setKind] = useState<'debrief' | 'extra' | 'reminder' | 'test' | 'monthly'>('debrief');
   const [day, setDay] = useState(dayList.at(-1) ?? today);
   const [salt, setSalt] = useState(0);
   const [takes, setTakes] = useState<LiveTake[]>([]);
@@ -253,7 +255,8 @@ function Composer({ settings, logs, onSent }: { settings: AppSettings; logs: Log
   const local: SlackMessage | null = useMemo(() => {
     if (kind === 'test') return buildTest(opts);
     if (kind === 'reminder') return buildReminder({ day, deadline: fmtHour(settings.takes_deadline), posted }, opts);
-    const f = sessionFacts(day, races, elo, takes);
+    if (kind === 'monthly') { const mf = monthFacts(day.slice(0, 7), races, elo); return mf ? buildMonthly(mf, opts) : null; }
+    const f = sessionFacts(day, races, elo, takes, true);
     if (!f) return null;
     return kind === 'extra' ? buildExtra(f, opts) : buildDebrief(f, opts);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -285,7 +288,7 @@ function Composer({ settings, logs, onSent }: { settings: AppSettings; logs: Log
         <div className="builder">
           <label className="field"><span>Message</span>
             <select id="compose-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
-              <option value="debrief">Débrief</option><option value="reminder">Rappel Takes</option><option value="extra">Prolongations</option><option value="test">Test de connexion</option>
+              <option value="debrief">Débrief</option><option value="monthly">Débrief du mois</option><option value="reminder">Rappel Takes</option><option value="extra">Prolongations</option><option value="test">Test de connexion</option>
             </select>
           </label>
           {kind !== 'test' && (

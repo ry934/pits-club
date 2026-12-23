@@ -3,6 +3,7 @@ import { seedOf } from '../takes';
 import { MAX_LEGS, RULE_KINDS, SimpleRule, TakeRule } from '../takes';
 import { RawRace } from '../types';
 import { LiveTake, sessionFacts, SessionFacts } from './facts';
+import { buildMonthly, monthFacts, MonthFacts } from './monthly';
 import { BotOptions, BotTone, buildDebrief, buildExtra, buildReminder, buildTest, debriefStory, SlackMessage } from './messages';
 
 /**
@@ -11,7 +12,7 @@ import { BotOptions, BotTone, buildDebrief, buildExtra, buildReminder, buildTest
  */
 
 export type Payload = {
-  log: { id: number; kind: 'debrief' | 'extra' | 'reminder' | 'test'; day: string; manual: boolean } | null;
+  log: { id: number; kind: 'debrief' | 'extra' | 'reminder' | 'test' | 'monthly'; day: string; manual: boolean } | null;
   day: string;
   settings: Record<string, unknown>;
   players: { name: string; display_name: string | null; color: string; active: boolean }[];
@@ -21,6 +22,7 @@ export type Payload = {
   recent_meta: ({ ids?: string[] } | null)[];
   recent_stories?: string[];       // derniers récits IA envoyés (anti-redites)
   recent_horoscopes?: string[];    // derniers horoscopes (anti-redites)
+  month_takes?: ((Omit<LiveTake, 'rule'> & { rule: TakeRule | null; day: string }))[]; // Takes du mois (débrief mensuel)
 };
 
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
@@ -45,7 +47,13 @@ export function factsFrom(p: Payload, revealedOnly = true): SessionFacts | null 
   const { races } = cleanRaces(raw);
   const elo = computeElo(races);
   const takes = p.takes.filter((t) => !revealedOnly || t.revealed) as LiveTake[];
-  return sessionFacts(p.day, races, elo, takes);
+  return sessionFacts(p.day, races, elo, takes, true);
+}
+
+export function monthFactsFrom(p: Payload): MonthFacts | null {
+  const raw: RawRace[] = p.races.map(([ts, a, b, c, d, src]) => ({ ts, p: [a, b, c, d], src: src as RawRace['src'] }));
+  const { races } = cleanRaces(raw);
+  return monthFacts(p.day.slice(0, 7), races, computeElo(races), (p.month_takes ?? []) as (LiveTake & { day: string })[]);
 }
 
 export const fmtDeadline = (v: unknown) => str(v, '13:00').replace(':', 'h');
@@ -56,6 +64,10 @@ export function composeMessage(kind: string, p: Payload, opts: { salt?: string; 
   if (kind === 'test') return buildTest(o);
   if (kind === 'reminder') {
     return buildReminder({ day: p.day, deadline: fmtDeadline(p.settings.takes_deadline), posted: p.takes.map((t) => t.author) }, o);
+  }
+  if (kind === 'monthly') {
+    const mf = monthFactsFrom(p);
+    return mf ? buildMonthly(mf, o, opts.story) : { error: 'Aucune course ce mois-ci' };
   }
   const f = factsFrom(p, opts.revealedOnly ?? true);
   if (!f) return { error: 'Aucune course ce jour-là' };
@@ -104,7 +116,27 @@ export const WORN_OUT = [
   'promenade de santé', 'récital', 'sans trembler', 'a régné', 'la régularité au rang de', 'modeste', 'remarquable',
 ];
 
-export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] = [], angle = ''): { system: string; user: string } {
+/** Registres d'humour : un par session, pour que le ton ne soit jamais le même deux jours de suite. */
+export const HUMOR_REGISTERS = [
+  'absurde assumé : comparaisons improbables, logique délirante mais cohérente',
+  'ironie froide : phrases courtes, constat clinique, chute sèche',
+  'fausse admiration : on encense pour mieux descendre',
+  'mauvaise foi totale : le narrateur prend parti et refuse les faits qui le dérangent',
+  'faux suspense : on fait monter la tension pour une révélation ridicule',
+  'litote et understatement : tout est minimisé, surtout les catastrophes',
+  "autodérision du bot : le narrateur se plaint d'avoir à commenter ça",
+  'emphase épique : tout est grandiose, même une quatrième place',
+  'punchlines enchaînées : chaque phrase a sa chute',
+  'tendresse vacharde : on chambre avec affection, comme en famille',
+];
+
+export function humorRegister(day: string, salt = ''): string {
+  const i = seedOf(`register|${day}|${salt}`) % HUMOR_REGISTERS.length;
+  const prev = seedOf(`register|${prevDayKey(day)}|`) % HUMOR_REGISTERS.length;
+  return HUMOR_REGISTERS[i === prev ? (i + 3) % HUMOR_REGISTERS.length : i];
+}
+
+export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] = [], angle = '', register = ''): { system: string; user: string } {
   const L = o.label;
   const facts = {
     courses: f.races, duree_minutes: f.minutes,
@@ -114,6 +146,12 @@ export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] =
     surprise: f.upset && { vainqueur: L(f.upset.name), favori_battu: L(f.upset.beat) },
     cote_en_hausse: f.eloUp && { pilote: L(f.eloUp.name), points: f.eloUp.delta },
     sans_faute: f.perfect && L(f.perfect),
+    // Mémoire du paddock : faits tirés de l'historique proche et lointain (vrais, vérifiés)
+    memoire: (f.history?.capsules ?? []).slice(0, 7).map((c) => c.text(L)),
+    jours_sans_session: f.history && (f.history.workdaysOff ?? 0) >= 2 ? f.history.daysOff : null,
+    classement_du_mois: (f.history?.monthTable ?? []).slice(0, 8).map((s) => ({ rang: s.rank, pilote: L(s.name), moyenne: Number(s.avg.toFixed(2)), rang_avant_la_session: s.prevRank })),
+    badges_debloques: (f.history?.badges ?? []).slice(0, 6).map((b) => `${b.name} (${L(b.player)})`),
+    a_encourager: (f.history?.underdogs ?? []).map(L),
   };
   const tone = {
     sobre: 'Ton bienveillant et léger : humour doux, aucune moquerie nominative, félicite le vainqueur.',
@@ -122,13 +160,19 @@ export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] =
   }[o.tone];
   const system = [
     "Tu écris le débrief Slack d'une session de Mario Kart jouée entre collègues à la pause de midi, dans une entreprise.",
-    'Écris en français, 3 à 5 phrases, 90 mots maximum, un seul paragraphe, sans titre, sans liste, sans emoji, sans hashtag.',
+    'Écris en français, 4 à 6 phrases, 120 mots maximum, un seul paragraphe, sans titre, sans liste, sans emoji, sans hashtag.',
     tone,
     "Une belle plume : ironie, images inattendues, chutes. Exemple d'esprit : « Waouh, waouh, waouh. Mais que s'est-il passé aujourd'hui ? Roro a survolé ses adversaires. Non, je plaisante. »",
     "Règles : n'invente aucun chiffre ni aucun fait, utilise uniquement les données fournies. Ne mentionne ni le travail, ni les résultats de l'entreprise, ni le physique, ni la vie privée.",
     `Pilotes à ne jamais chambrer nommément : ${o.optout.map(L).join(', ') || 'aucun'}. N'accorde pas de genre aux pilotes (évite il/elle, préfère leur prénom).`,
-    'Le classement détaillé et les Takes sont ajoutés automatiquement après ton texte : ne les recopie pas.',
+    'Le classement détaillé, les badges et les Takes sont ajoutés automatiquement après ton texte : ne les recopie pas en liste.',
+    "Le classement compte autant que le ratio pour les pilotes : dis qui finit devant qui, les duels serrés entre voisins, les places gagnées ou perdues au classement du mois (champ classement_du_mois, rang_avant_la_session).",
+    "Utilise 1 ou 2 faits de « memoire » (historique proche ou lointain) quand ils sont savoureux : séries, première fois depuis longtemps, comparaison avec la même date il y a un ou deux ans, forme sur trois mois, meilleur ennemi. Ne les invente jamais, ne les recopie pas mot pour mot : intègre-les dans le récit.",
+    "Si jours_sans_session est renseigné, commence par saluer le retour après la pause, avec humour (épidémie imaginaire, console en vacances…), sans inventer de cause réelle.",
+    "Pilotes de « a_encourager » (habitués du bas de tableau) : sois encourageant, avec une touche de sarcasme affectueux, jamais d'acharnement. Toute victoire, toute place gagnée ou tout meilleur ratio de leur part doit être célébré.",
+    "Si un badge rare ou épique a été débloqué, tu peux y faire une allusion.",
     ...(angle ? [`Angle imposé pour aujourd'hui : ${angle}. Tiens-le du début à la fin, sans l'annoncer.`] : []),
+    ...(register ? [`Registre d'humour du jour : ${register}.`] : []),
     `Varie la structure : ne commence pas par le nom du vainqueur, et n'utilise aucune de ces tournures usées : ${WORN_OUT.join(', ')}.`,
     ...(recent.length ? [
       "Tes derniers débriefs (déjà publiés). N'en réutilise NI les images, NI les métaphores, NI les chutes, NI la façon de commencer :",
@@ -145,7 +189,7 @@ export function aiStoryPrompt(f: SessionFacts, o: BotOptions, recent: string[] =
  */
 export function cleanStory(s: string): string | null {
   const t = s.replace(/\s+/g, ' ').replace(/^["«\s]+|["»\s]+$/g, '').trim();
-  if (t.length < 40 || t.length > 900) return null;
+  if (t.length < 40 || t.length > 1300) return null;
   if (!/^[\p{Lu}0-9«"'—–-]/u.test(t)) return null;
   if (!/[.!?…»")]$/u.test(t)) return null;
   return t;
